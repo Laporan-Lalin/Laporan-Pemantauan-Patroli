@@ -437,7 +437,7 @@ function uraianTemplate() {
       </div>
       <div class="field">
         <span>STA</span>
-        <input type="text" class="u-sta" placeholder="12+500">
+        <input type="text" class="u-sta" placeholder="Input STA">
       </div>
     </div>
     <div class="grid g2">
@@ -623,4 +623,400 @@ function showKonfirmasi(payload) {
     <h3>Konfirmasi Kirim Laporan</h3>
     <p>Pastikan data sudah benar sebelum dikirim.</p>
     <div class="konfirmasi-box">
-      <b>Tanggal:</b> ${payload.tanggal ||
+      <b>Tanggal:</b> ${payload.tanggal || '-'}<br>
+      <b>Unit:</b> ${payload.unit || '-'} &nbsp;·&nbsp; <b>Shift:</b> ${payload.shift || '-'}<br>
+      <b>Driver:</b> ${payload.driver || '-'} &nbsp;·&nbsp; <b>Co-Driver:</b> ${payload.codriver || '-'}<br>
+      <b>Km Awal:</b> ${payload.kmAwal || '-'} &nbsp;·&nbsp; <b>Km Akhir:</b> ${payload.kmAkhir || '-'}
+    </div>
+    <p style="margin-bottom:4px"><b>${uraianCount} uraian pemantauan</b> akan disimpan:</p>
+    <ul class="konfirmasi-list">${jenisList}</ul>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-confirm" id="btnKonfirmasiKirim">Ya, Kirim</button>
+    </div>
+  `);
+  document.getElementById('btnKonfirmasiKirim').onclick = () => {
+    closeModal();
+    doSubmit(payload);
+  };
+}
+
+/* ============ SUBMIT ============ */
+document.getElementById('formLaporan').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const status = document.getElementById('statusMsg');
+
+  const kmAwal  = parseFloat(document.getElementById('kmAwal').value);
+  const kmAkhir = parseFloat(document.getElementById('kmAkhir').value);
+  if (!isNaN(kmAwal) && !isNaN(kmAkhir) && kmAkhir < kmAwal) {
+    status.textContent = '❌ Km. Akhir tidak boleh lebih kecil dari Km. Awal.';
+    status.className = 'err';
+    return;
+  }
+
+  const uraian = [...document.querySelectorAll('.uraian-item')].map(el => {
+    const jenis = [...el.querySelectorAll('[data-role="jenis-box"] input[type="checkbox"]:checked')]
+                    .map(cb => cb.value);
+    return {
+      jam:        el.querySelector('.u-jam').value,
+      lokasi:     getLokasiValue(el),
+      sta:        el.querySelector('.u-sta').value.trim(),
+      kategori:   el.querySelector('.u-kategori').value,
+      jenis:      jenis.join(', '),
+      keterangan: el.querySelector('.u-keterangan').value.trim()
+    };
+  });
+
+  for (let i = 0; i < uraian.length; i++) {
+    const u = uraian[i];
+    if (!u.jam || !u.lokasi || !u.sta || !u.kategori) {
+      status.textContent = `❌ Uraian #${i+1}: lengkapi Jam, Lokasi, STA, Kategori.`;
+      status.className = 'err';
+      return;
+    }
+    if (!u.jenis) {
+      status.textContent = `❌ Uraian #${i+1}: pilih minimal 1 Jenis.`;
+      status.className = 'err';
+      return;
+    }
+  }
+
+  const payload = {
+    action:   'submit',
+    tanggal:  document.getElementById('tanggal').value,
+    unit:     document.getElementById('unit').value,
+    shift:    document.getElementById('shift').value,
+    driver:   document.getElementById('driver').value,
+    codriver: document.getElementById('codriver').value,
+    kmAwal:   document.getElementById('kmAwal').value,
+    kmAkhir:  document.getElementById('kmAkhir').value,
+    uraian
+  };
+
+  const wajib = ['tanggal','unit','shift','driver'];
+  for (const k of wajib) {
+    if (!payload[k]) {
+      status.textContent = '❌ Lengkapi Tanggal, Unit, Shift, Driver.';
+      status.className = 'err';
+      return;
+    }
+  }
+  showKonfirmasi(payload);
+});
+
+async function doSubmit(payload) {
+  const status = document.getElementById('statusMsg');
+  const btn    = document.getElementById('btnSubmit');
+  status.textContent = 'Mengirim laporan...';
+  status.className = 'loading';
+  btn.disabled = true;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || 'Gagal menyimpan');
+
+    status.textContent = '✅ Laporan berhasil dikirim!';
+    status.className = 'ok';
+    clearDraft();
+
+    document.getElementById('formLaporan').reset();
+    document.getElementById('uraianContainer').innerHTML = '';
+    document.getElementById('uraianContainer').appendChild(uraianTemplate());
+    saveDraft();
+  } catch (err) {
+    status.textContent = '❌ ' + err.message;
+    status.className = 'err';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ============ ADMIN ============ */
+document.getElementById('btnAdmin').addEventListener('click', () => {
+  if (adminAuthenticated) { openAdminPanel(); return; }
+  openModal(`
+    <h3>🔒 Akses Admin</h3>
+    <p>Masukkan password untuk mengelola master data.</p>
+    <input type="password" id="adminPass" placeholder="Password" style="width:100%;padding:10px;border:1.4px solid #d0d5dd;border-radius:8px;font-size:.95rem">
+    <p id="adminPassErr" style="color:#d33;font-size:.8rem;margin-top:6px;display:none">Password salah</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-confirm" id="btnLogin">Masuk</button>
+    </div>
+  `);
+  document.getElementById('adminPass').focus();
+  const doLogin = () => {
+    const v = document.getElementById('adminPass').value;
+    if (v === ADMIN_PASSWORD) {
+      adminAuthenticated = true;
+      sessionStorage.setItem(ADMIN_AUTH_KEY, '1');
+      closeModal();
+      openAdminPanel();
+    } else {
+      document.getElementById('adminPassErr').style.display = 'block';
+    }
+  };
+  document.getElementById('btnLogin').onclick = doLogin;
+  document.getElementById('adminPass').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+});
+
+let adminTab = 'unit';
+
+function openAdminPanel() {
+  openModal(`
+    <h3>⚙️ Admin Panel — Master Data</h3>
+    <div class="admin-tabs">
+      <button data-tab="unit">Unit</button>
+      <button data-tab="driver">Personel</button>
+      <button data-tab="lokasi">Lokasi</button>
+      <button data-tab="kategori">Kategori</button>
+      <button data-tab="jenis">Jenis</button>
+    </div>
+    <div id="adminBody"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Tutup</button>
+    </div>
+  `);
+  document.querySelectorAll('.admin-tabs button').forEach(b => {
+    b.onclick = () => { adminTab = b.dataset.tab; renderAdminBody(); };
+  });
+  renderAdminBody();
+}
+
+function renderAdminBody() {
+  document.querySelectorAll('.admin-tabs button').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === adminTab);
+  });
+  const body = document.getElementById('adminBody');
+
+  if (adminTab === 'kategori' || adminTab === 'jenis') {
+    body.innerHTML = renderKategoriJenisAdmin();
+    bindKategoriJenisAdmin();
+    return;
+  }
+
+  const list = window.MASTER[adminTab] || [];
+  const labelMap = { unit:'Unit', driver:'Personel', lokasi:'Lokasi' };
+  body.innerHTML = `
+    <div class="admin-list">
+      ${list.length ? list.map((v, i) => `
+        <div class="admin-row">
+          <span>${escapeHtml(v)}</span>
+          <button title="Hapus" data-del="${i}">×</button>
+        </div>`).join('') : '<div class="admin-note">Belum ada data</div>'}
+    </div>
+    <div class="admin-add">
+      <textarea id="adminNewItems" placeholder="Tambah ${labelMap[adminTab]} (satu per baris, atau pisah koma)"></textarea>
+      <button id="adminAddBtn">+ Tambah Semua</button>
+    </div>
+    <div class="admin-note">Contoh: <code>Unit 3</code> lalu baris baru <code>Unit 4</code> — akan ditambah sekaligus.</div>
+  `;
+
+  document.getElementById('adminAddBtn').onclick = () => addAdminItemsBulk();
+  body.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = () => deleteAdminItem(parseInt(b.dataset.del));
+  });
+}
+
+function renderKategoriJenisAdmin() {
+  const map = window.MASTER.kategoriJenisMap || {};
+  if (adminTab === 'kategori') {
+    const keys = Object.keys(map);
+    return `
+      <div class="admin-list">
+        ${keys.length ? keys.map((k, i) => `
+          <div class="admin-row">
+            <span>${escapeHtml(k)}</span>
+            <button title="Hapus" data-delkat="${i}">×</button>
+          </div>`).join('') : '<div class="admin-note">Belum ada kategori</div>'}
+      </div>
+      <div class="admin-add">
+        <textarea id="adminNewKat" placeholder="Tambah kategori (satu per baris)"></textarea>
+        <button id="adminAddKat">+ Tambah Semua</button>
+      </div>
+      <div class="admin-note">Menghapus kategori akan menghapus semua jenis di dalamnya.</div>
+    `;
+  } else {
+    const katList = Object.keys(map);
+    if (!katList.length) return '<div class="admin-note">Tambahkan kategori dulu.</div>';
+    let html = `<label style="font-size:.8rem;font-weight:700;color:#555">Pilih Kategori:</label>
+      <select id="adminKatSel" style="width:100%;padding:8px;margin:4px 0 8px;border:1.4px solid #d0d5dd;border-radius:8px">`;
+    katList.forEach(k => html += `<option>${escapeHtml(k)}</option>`);
+    html += `</select><div id="adminJenisList"></div>
+      <div class="admin-add">
+        <textarea id="adminNewJenis" placeholder="Tambah jenis (satu per baris)"></textarea>
+        <button id="adminAddJenis">+ Tambah Semua</button>
+      </div>`;
+    return html;
+  }
+}
+
+function bindKategoriJenisAdmin() {
+  const map = window.MASTER.kategoriJenisMap || {};
+  if (adminTab === 'kategori') {
+    document.getElementById('adminAddKat').onclick = async () => {
+      const raw = document.getElementById('adminNewKat').value;
+      const items = parseBulkInput(raw);
+      if (!items.length) return;
+      for (const v of items) {
+        if (!map[v]) {
+          await apiAdminSave('addKategori', { kategori: v });
+          map[v] = [];
+        }
+      }
+      toast(`${items.length} kategori ditambahkan`);
+      renderAdminBody();
+      refreshAfterAdmin();
+    };
+    document.querySelectorAll('[data-delkat]').forEach(b => {
+      b.onclick = async () => {
+        const k = Object.keys(map)[parseInt(b.dataset.delkat)];
+        if (!confirm(`Hapus kategori "${k}" dan semua jenisnya?`)) return;
+        delete map[k];
+        await apiAdminSave('delKategori', { kategori: k });
+        toast('Kategori dihapus');
+        renderAdminBody();
+        refreshAfterAdmin();
+      };
+    });
+    return;
+  }
+
+  const sel = document.getElementById('adminKatSel');
+  const renderJenis = () => {
+    const kat = sel.value;
+    const arr = map[kat] || [];
+    document.getElementById('adminJenisList').innerHTML = `
+      <div class="admin-list">
+        ${arr.length ? arr.map((j, i) => `
+          <div class="admin-row">
+            <span>${escapeHtml(j)}</span>
+            <button data-deljenis="${i}">×</button>
+          </div>`).join('') : '<div class="admin-note">Belum ada jenis</div>'}
+      </div>`;
+    document.querySelectorAll('[data-deljenis]').forEach(b => {
+      b.onclick = async () => {
+        const j = arr[parseInt(b.dataset.deljenis)];
+        if (!confirm(`Hapus jenis "${j}"?`)) return;
+        await apiAdminSave('delJenis', { kategori: kat, jenis: j });
+        toast('Jenis dihapus');
+        renderJenis();
+        refreshAfterAdmin();
+      };
+    });
+  };
+  sel.onchange = renderJenis;
+  renderJenis();
+  document.getElementById('adminAddJenis').onclick = async () => {
+    const raw = document.getElementById('adminNewJenis').value;
+    const items = parseBulkInput(raw);
+    if (!items.length) return;
+    const kat = sel.value;
+    let added = 0;
+    for (const v of items) {
+      if (!(map[kat] || []).includes(v)) {
+        await apiAdminSave('addJenis', { kategori: kat, jenis: v });
+        added++;
+      }
+    }
+    toast(`${added} jenis ditambahkan`);
+    document.getElementById('adminNewJenis').value = '';
+    renderJenis();
+    refreshAfterAdmin();
+  };
+}
+
+function parseBulkInput(raw) {
+  return String(raw || '')
+    .split(/[\n,]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+async function addAdminItemsBulk() {
+  const raw = document.getElementById('adminNewItems').value;
+  const items = parseBulkInput(raw);
+  if (!items.length) return;
+  const arr = window.MASTER[adminTab] || [];
+  let added = 0;
+  for (const v of items) {
+    if (!arr.includes(v)) {
+      await apiAdminSave('addItem', { field: adminTab, value: v });
+      arr.push(v);
+      added++;
+    }
+  }
+  toast(`${added} ${adminTab} ditambahkan`);
+  renderAdminBody();
+  refreshAfterAdmin();
+}
+
+async function deleteAdminItem(idx) {
+  const arr = window.MASTER[adminTab] || [];
+  const v = arr[idx];
+  if (!confirm(`Hapus "${v}"?`)) return;
+  await apiAdminSave('delItem', { field: adminTab, value: v });
+  toast('Dihapus');
+  arr.splice(idx, 1);
+  renderAdminBody();
+  refreshAfterAdmin();
+}
+
+async function apiAdminSave(action, params) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ action, ...params })
+  });
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error || 'Gagal');
+  return out;
+}
+
+async function refreshAfterAdmin() {
+  try {
+    const res = await fetch(`${API_URL}?action=getMaster`);
+    const data = await res.json();
+    window.MASTER = {
+      unit: data.unit || [],
+      driver: data.driver || [],
+      lokasi: data.lokasi || [],
+      kategoriJenisMap: data.kategoriJenisMap || {}
+    };
+    fillSelect('unit', window.MASTER.unit);
+    fillSelect('driver', window.MASTER.driver);
+    fillSelect('codriver', window.MASTER.driver, true);
+    document.querySelectorAll('.u-kategori').forEach(sel => {
+      const cur = sel.value;
+      fillKategoriSelect(sel);
+      sel.value = cur;
+    });
+    document.querySelectorAll('.u-lokasi').forEach(sel => {
+      if (sel.tagName === 'SELECT') {
+        const cur = sel.value;
+        fillLokasiSelect(sel);
+        if (cur && cur !== '__manual__') sel.value = cur;
+      }
+    });
+  } catch {}
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+/* ============ INIT ============ */
+document.getElementById('uraianContainer').appendChild(uraianTemplate());
+loadMasterData();
+</script>
+</body>
+</html>
