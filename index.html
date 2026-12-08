@@ -13,8 +13,6 @@
     background: #f0f2f5; color: #1a1a1a;
     padding-bottom: 40px; min-height: 100vh;
   }
-
-  /* HEADER */
   header {
     background: linear-gradient(135deg, #1e3c72, #2a5298);
     color: #fff; padding: 10px 12px;
@@ -31,8 +29,6 @@
     white-space: nowrap;
   }
   #btnAdmin:active { background: rgba(255,255,255,.3); }
-
-  /* INFO UMUM STICKY (tidak ikut scroll) */
   .info-sticky {
     position: sticky; top: 44px; z-index: 40;
     background: #f0f2f5;
@@ -40,10 +36,8 @@
     max-width: 640px; margin: 0 auto;
   }
   .info-sticky .card { margin-bottom: 6px; }
-
   form { padding: 0 12px 12px; max-width: 640px; margin: 0 auto; }
   .section-uraian { padding-top: 4px; }
-
   .card {
     background: #fff; border-radius: 12px; padding: 12px;
     margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.07);
@@ -52,12 +46,10 @@
     font-size: .88rem; color: #1e3c72; margin-bottom: 8px;
     border-left: 3px solid #2a5298; padding-left: 7px;
   }
-
   .grid { display: grid; gap: 8px; margin-bottom: 8px; }
   .g3 { grid-template-columns: 1fr 1fr 1fr; }
   .g2 { grid-template-columns: 1fr 1fr; }
   @media (max-width: 360px) { .g3 { grid-template-columns: 1fr 1fr; } }
-
   .field { display: flex; flex-direction: column; }
   .field > span {
     font-size: .7rem; font-weight: 700; color: #555;
@@ -73,9 +65,6 @@
     outline: none; border-color: #2a5298; background: #fff;
   }
   .field textarea { resize: vertical; min-height: 48px; }
-  .field .hint { font-size: .65rem; color: #999; margin-top: 2px; }
-
-  /* URAIAN */
   .uraian-item {
     border: 1px dashed #c5cbd6; border-radius: 10px;
     padding: 10px; margin-bottom: 10px;
@@ -90,8 +79,6 @@
     z-index: 2;
   }
   .uraian-item .btn-hapus:active { transform: scale(.92); }
-
-  /* JENIS checkbox */
   .jenis-box {
     border: 1.4px solid #d0d5dd; border-radius: 8px;
     padding: 6px; background: #fafbfc;
@@ -113,8 +100,6 @@
   .jenis-box .empty-msg {
     font-size: .75rem; color: #999; font-style: italic; padding: 4px;
   }
-
-  /* TOMBOL */
   .btn-primary, .btn-secondary, .btn-ghost {
     width: 100%; padding: 11px; border: none;
     border-radius: 10px; font-size: .92rem; font-weight: 700;
@@ -131,12 +116,6 @@
     background: #e8eef7; color: #1e3c72; margin-top: 4px;
   }
   .btn-secondary:active { background: #d6e0f0; }
-  .btn-ghost {
-    background: transparent; color: #2a5298;
-    border: 1.5px dashed #2a5298; margin-top: 6px;
-  }
-
-  /* STATUS */
   #statusMsg {
     text-align: center; margin-top: 10px;
     font-weight: 600; font-size: .85rem; min-height: 1.3em;
@@ -144,8 +123,6 @@
   #statusMsg.ok  { color: #1a8b3c; }
   #statusMsg.err { color: #d33; }
   #statusMsg.loading { color: #2a5298; }
-
-  /* ============ MODAL ============ */
   .modal-bg {
     position: fixed; inset: 0; background: rgba(0,0,0,.55);
     display: none; align-items: center; justify-content: center;
@@ -165,9 +142,7 @@
     border-left: 3px solid #2a5298; padding-left: 7px;
   }
   .modal p { font-size: .85rem; color: #444; margin-bottom: 10px; line-height: 1.5; }
-  .modal .modal-actions {
-    display: flex; gap: 8px; margin-top: 14px;
-  }
+  .modal .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
   .modal .modal-actions button { flex: 1; margin: 0; }
   .modal .btn-cancel {
     background: #e8e8e8; color: #444;
@@ -179,8 +154,6 @@
     color: #fff; border: none; border-radius: 10px;
     padding: 11px; font-weight: 700; font-size: .9rem; cursor: pointer;
   }
-
-  /* ADMIN table */
   .admin-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
   .admin-tabs button {
     flex: 1; min-width: 70px; padding: 7px 6px;
@@ -191,7 +164,7 @@
   .admin-tabs button.active {
     background: #2a5298; color: #fff; border-color: #2a5298;
   }
-  .admin-list { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+  .admin-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
   .admin-row {
     display: flex; align-items: center; gap: 6px;
     padding: 6px 8px; background: #f9fafc;
@@ -205,22 +178,22 @@
     cursor: pointer; font-weight: 700; font-size: .9rem;
     display: flex; align-items: center; justify-content: center;
   }
-  .admin-add { display: flex; gap: 6px; margin-top: 8px; }
-  .admin-add input {
-    flex: 1; padding: 8px 9px; font-size: .82rem;
-    border: 1.4px solid #d0d5dd; border-radius: 8px; font-family: inherit;
+  .admin-add { margin-top: 8px; }
+  .admin-add textarea {
+    width: 100%; padding: 8px 9px; font-size: .82rem;
+    border: 1.4px solid #d0d5dd; border-radius: 8px;
+    font-family: inherit; resize: vertical; min-height: 60px;
   }
   .admin-add button {
-    padding: 8px 12px; border: none; border-radius: 8px;
+    width: 100%; margin-top: 6px; padding: 9px 12px;
+    border: none; border-radius: 8px;
     background: #2a5298; color: #fff; font-weight: 700;
-    font-size: .82rem; cursor: pointer;
+    font-size: .85rem; cursor: pointer;
   }
   .admin-note {
     font-size: .7rem; color: #888; margin-top: 6px;
     font-style: italic; line-height: 1.4;
   }
-
-  /* Toast notifikasi draft */
   .toast {
     position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
     background: #333; color: #fff; padding: 9px 16px;
@@ -230,8 +203,6 @@
     max-width: 90%; text-align: center;
   }
   .toast.show { opacity: 1; }
-
-  /* Konfirmasi sebelum submit */
   .konfirmasi-list { font-size: .82rem; color: #333; margin: 6px 0 0; }
   .konfirmasi-list li { margin-left: 16px; margin-bottom: 3px; }
   .konfirmasi-box {
@@ -249,7 +220,6 @@
   <button id="btnAdmin" type="button">🔒 Admin</button>
 </header>
 
-<!-- INFO UMUM (STICKY) -->
 <div class="info-sticky">
   <section class="card">
     <h2>A. Informasi Umum</h2>
@@ -296,7 +266,6 @@
 </div>
 
 <form id="formLaporan" novalidate>
-
   <section class="card section-uraian">
     <h2>B. Uraian Pemantauan</h2>
     <div id="uraianContainer"></div>
@@ -304,42 +273,26 @@
       + Tambah Uraian
     </button>
   </section>
-
   <button type="submit" class="btn-primary" id="btnSubmit">Kirim Laporan</button>
   <p id="statusMsg"></p>
 </form>
 
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
-
-<!-- MODAL UMUM -->
 <div class="modal-bg" id="modalBg">
   <div class="modal" id="modalContent"></div>
 </div>
 
 <script>
-/* ============================================================
-   KONFIGURASI
-   ============================================================ */
+/* ============================================================ */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzcml-Z0aywKjJOFL_8ApX8yMmT3Vnp3G3jzoUIu6VG9Qy8ENxHVB2wxRXxn8_e4Jmjmw/exec';
 const ADMIN_PASSWORD = 'admin123';
 const DRAFT_KEY = 'patroli_draft_v1';
 const ADMIN_AUTH_KEY = 'patroli_admin_auth';
 
-/* ============================================================
-   STATE
-   ============================================================ */
-window.MASTER = {
-  unit: [],
-  driver: [],
-  lokasi: [],
-  kategoriJenisMap: {}
-};
+window.MASTER = { unit: [], driver: [], lokasi: [], kategoriJenisMap: {} };
 let adminAuthenticated = sessionStorage.getItem(ADMIN_AUTH_KEY) === '1';
 
-/* ============================================================
-   UTIL: TOAST
-   ============================================================ */
+/* ============ TOAST & MODAL ============ */
 function toast(msg, ms = 2200) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -347,10 +300,6 @@ function toast(msg, ms = 2200) {
   clearTimeout(t._t);
   t._t = setTimeout(() => t.classList.remove('show'), ms);
 }
-
-/* ============================================================
-   UTIL: MODAL
-   ============================================================ */
 function openModal(html) {
   document.getElementById('modalContent').innerHTML = html;
   document.getElementById('modalBg').classList.add('show');
@@ -362,9 +311,7 @@ document.getElementById('modalBg').addEventListener('click', e => {
   if (e.target.id === 'modalBg') closeModal();
 });
 
-/* ============================================================
-   LOAD MASTER
-   ============================================================ */
+/* ============ LOAD MASTER ============ */
 async function loadMasterData() {
   const status = document.getElementById('statusMsg');
   status.textContent = 'Memuat data...';
@@ -390,28 +337,35 @@ async function loadMasterData() {
     fillSelect('driver', window.MASTER.driver);
     fillSelect('codriver', window.MASTER.driver, true);
 
-    document.querySelectorAll('.u-kategori').forEach(sel => fillKategoriSelect(sel));
-    document.querySelectorAll('.u-lokasi').forEach(inp => {
-      // lokasi pakai input text + datalist (bisa pilih atau ketik bebas)
-      inp._lokasiList = window.MASTER.lokasi;
+    // isi semua dropdown yang sudah ada
+    document.querySelectorAll('.u-kategori').forEach(sel => {
+      const cur = sel.value;
+      fillKategoriSelect(sel);
+      if (cur) sel.value = cur;
+    });
+    document.querySelectorAll('.u-lokasi').forEach(sel => {
+      if (sel.tagName === 'SELECT') {
+        const cur = sel.value;
+        fillLokasiSelect(sel);
+        if (cur && cur !== '__manual__') sel.value = cur;
+      }
     });
 
     status.textContent = '';
     status.className = '';
-
     restoreDraft();
   } catch (e) {
     console.error('Gagal load:', e);
     status.innerHTML = '⚠️ ' + e.message;
     status.className = 'err';
-    restoreDraft(); // tetap restore draft meski master gagal
+    restoreDraft();
   }
 }
 
 function fillSelect(id, items, withEmpty = false) {
   const sel = document.getElementById(id);
   if (!sel) return;
-  const keep = withEmpty ? 1 : 1; // selalu sisakan placeholder
+  const keep = 1;
   while (sel.options.length > keep) sel.remove(keep);
   items.forEach(v => {
     const opt = document.createElement('option');
@@ -429,27 +383,44 @@ function fillKategoriSelect(sel) {
   });
 }
 
-/* ============================================================
-   TEMPLATE URAIAN
-   ============================================================ */
-let lokasiDatalistId = 'dl-lokasi';
-function ensureLokasiDatalist() {
-  let dl = document.getElementById(lokasiDatalistId);
-  if (!dl) {
-    dl = document.createElement('datalist');
-    dl.id = lokasiDatalistId;
-    document.body.appendChild(dl);
-  }
-  dl.innerHTML = '';
+/* ============ LOKASI: SELECT + MANUAL ============ */
+function fillLokasiSelect(sel) {
+  while (sel.options.length > 1) sel.remove(1);
   (window.MASTER.lokasi || []).forEach(v => {
-    const o = document.createElement('option');
-    o.value = v;
-    dl.appendChild(o);
+    const opt = document.createElement('option');
+    opt.value = v; opt.textContent = v;
+    sel.appendChild(opt);
   });
+  const optManual = document.createElement('option');
+  optManual.value = '__manual__';
+  optManual.textContent = '➕ Lainnya (ketik manual)';
+  sel.appendChild(optManual);
 }
 
+function bindLokasiSelect(sel, wrap) {
+  const manual = wrap.querySelector('.u-lokasi-manual');
+  sel.addEventListener('change', () => {
+    if (sel.value === '__manual__') {
+      manual.style.display = 'block';
+      manual.focus();
+    } else {
+      manual.style.display = 'none';
+      manual.value = '';
+    }
+    saveDraft();
+  });
+  manual.addEventListener('input', saveDraft);
+}
+
+function getLokasiValue(wrap) {
+  const sel = wrap.querySelector('.u-lokasi');
+  const manual = wrap.querySelector('.u-lokasi-manual');
+  if (sel && sel.value === '__manual__') return (manual?.value || '').trim();
+  return (sel?.value || '').trim();
+}
+
+/* ============ TEMPLATE URAIAN ============ */
 function uraianTemplate() {
-  ensureLokasiDatalist();
   const wrap = document.createElement('div');
   wrap.className = 'uraian-item';
   wrap.innerHTML = `
@@ -461,11 +432,12 @@ function uraianTemplate() {
       </div>
       <div class="field">
         <span>Lokasi</span>
-        <input type="text" class="u-lokasi" list="${lokasiDatalistId}" placeholder="Pilih / ketik">
+        <select class="u-lokasi"><option value="">-- Pilih --</option></select>
+        <input type="text" class="u-lokasi-manual" placeholder="Ketik lokasi..." style="display:none;margin-top:4px">
       </div>
       <div class="field">
         <span>STA</span>
-        <input type="text" class="u-sta" placeholder="Input Lokasi STA">
+        <input type="text" class="u-sta" placeholder="12+500">
       </div>
     </div>
     <div class="grid g2">
@@ -488,7 +460,11 @@ function uraianTemplate() {
 
   const kategoriSel = wrap.querySelector('.u-kategori');
   const jenisBox    = wrap.querySelector('[data-role="jenis-box"]');
+  const lokasiSel   = wrap.querySelector('.u-lokasi');
+
   fillKategoriSelect(kategoriSel);
+  fillLokasiSelect(lokasiSel);
+  bindLokasiSelect(lokasiSel, wrap);
 
   kategoriSel.addEventListener('change', () => {
     renderJenisCheckbox(jenisBox, kategoriSel.value);
@@ -504,7 +480,6 @@ function uraianTemplate() {
     saveDraft();
   };
 
-  // auto-save on any change
   wrap.querySelectorAll('input,select,textarea').forEach(el => {
     el.addEventListener('change', saveDraft);
     el.addEventListener('input', saveDraft);
@@ -536,9 +511,7 @@ document.getElementById('btnTambahUraian').addEventListener('click', () => {
   saveDraft();
 });
 
-/* ============================================================
-   AUTO-SAVE DRAFT
-   ============================================================ */
+/* ============ DRAFT ============ */
 function collectDraft() {
   const info = {
     tanggal:  document.getElementById('tanggal').value,
@@ -552,9 +525,12 @@ function collectDraft() {
   const uraian = [...document.querySelectorAll('.uraian-item')].map(el => {
     const jenis = [...el.querySelectorAll('[data-role="jenis-box"] input[type="checkbox"]:checked')]
                     .map(cb => cb.value);
+    const sel = el.querySelector('.u-lokasi');
+    const man = el.querySelector('.u-lokasi-manual');
     return {
       jam:        el.querySelector('.u-jam').value,
-      lokasi:     el.querySelector('.u-lokasi').value,
+      lokasi:     (sel && sel.value === '__manual__') ? (man?.value || '') : (sel?.value || ''),
+      lokasiIsManual: sel && sel.value === '__manual__',
       sta:        el.querySelector('.u-sta').value,
       kategori:   el.querySelector('.u-kategori').value,
       jenisArr:   jenis,
@@ -565,10 +541,7 @@ function collectDraft() {
 }
 
 function saveDraft() {
-  try {
-    const d = collectDraft();
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
-  } catch {}
+  try { localStorage.setItem(DRAFT_KEY, JSON.stringify(collectDraft())); } catch {}
 }
 
 function restoreDraft() {
@@ -579,7 +552,6 @@ function restoreDraft() {
   try { d = JSON.parse(raw); } catch { return; }
   if (!d || !d.info) return;
 
-  // isi info
   const info = d.info;
   if (info.tanggal)  document.getElementById('tanggal').value = info.tanggal;
   if (info.unit)     document.getElementById('unit').value = info.unit;
@@ -589,7 +561,6 @@ function restoreDraft() {
   if (info.kmAwal)   document.getElementById('kmAwal').value = info.kmAwal;
   if (info.kmAkhir)  document.getElementById('kmAkhir').value = info.kmAkhir;
 
-  // isi uraian
   const container = document.getElementById('uraianContainer');
   container.innerHTML = '';
   const arr = (d.uraian && d.uraian.length) ? d.uraian : [{}];
@@ -597,10 +568,24 @@ function restoreDraft() {
     const node = uraianTemplate();
     const kat = node.querySelector('.u-kategori');
     const box = node.querySelector('[data-role="jenis-box"]');
+    const selLok = node.querySelector('.u-lokasi');
+    const manLok = node.querySelector('.u-lokasi-manual');
+
     if (u.jam)        node.querySelector('.u-jam').value = u.jam;
-    if (u.lokasi)     node.querySelector('.u-lokasi').value = u.lokasi;
     if (u.sta)        node.querySelector('.u-sta').value = u.sta;
     if (u.keterangan) node.querySelector('.u-keterangan').value = u.keterangan;
+
+    if (u.lokasi) {
+      const opts = [...selLok.options].map(o => o.value);
+      if (u.lokasiIsManual || !opts.includes(u.lokasi)) {
+        selLok.value = '__manual__';
+        manLok.style.display = 'block';
+        manLok.value = u.lokasi;
+      } else {
+        selLok.value = u.lokasi;
+      }
+    }
+
     if (u.kategori) {
       kat.value = u.kategori;
       renderJenisCheckbox(box, u.kategori);
@@ -619,19 +604,14 @@ function clearDraft() {
   try { localStorage.removeItem(DRAFT_KEY); } catch {}
 }
 
-// auto-save info fields
 ['tanggal','unit','shift','driver','codriver','kmAwal','kmAkhir'].forEach(id => {
   const el = document.getElementById(id);
   el.addEventListener('change', saveDraft);
   el.addEventListener('input', saveDraft);
 });
-
-// auto-save saat halaman ditutup
 window.addEventListener('beforeunload', saveDraft);
 
-/* ============================================================
-   KONFIRMASI SEBELUM SUBMIT
-   ============================================================ */
+/* ============ KONFIRMASI ============ */
 function showKonfirmasi(payload) {
   const uraianCount = payload.uraian.length;
   const jenisList = payload.uraian.map((u, i) => {
@@ -642,401 +622,5 @@ function showKonfirmasi(payload) {
   openModal(`
     <h3>Konfirmasi Kirim Laporan</h3>
     <p>Pastikan data sudah benar sebelum dikirim.</p>
-
     <div class="konfirmasi-box">
-      <b>Tanggal:</b> ${payload.tanggal || '-'}<br>
-      <b>Unit:</b> ${payload.unit || '-'} &nbsp;·&nbsp; <b>Shift:</b> ${payload.shift || '-'}<br>
-      <b>Driver:</b> ${payload.driver || '-'} &nbsp;·&nbsp; <b>Co-Driver:</b> ${payload.codriver || '-'}<br>
-      <b>Km Awal:</b> ${payload.kmAwal || '-'} &nbsp;·&nbsp; <b>Km Akhir:</b> ${payload.kmAkhir || '-'}
-    </div>
-
-    <p style="margin-bottom:4px"><b>${uraianCount} uraian pemantauan</b> akan disimpan:</p>
-    <ul class="konfirmasi-list">${jenisList}</ul>
-
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">Batal</button>
-      <button class="btn-confirm" id="btnKonfirmasiKirim">Ya, Kirim</button>
-    </div>
-  `);
-
-  document.getElementById('btnKonfirmasiKirim').onclick = () => {
-    closeModal();
-    doSubmit(payload);
-  };
-}
-
-/* ============================================================
-   SUBMIT
-   ============================================================ */
-document.getElementById('formLaporan').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const status = document.getElementById('statusMsg');
-
-  const kmAwal  = parseFloat(document.getElementById('kmAwal').value);
-  const kmAkhir = parseFloat(document.getElementById('kmAkhir').value);
-  if (!isNaN(kmAwal) && !isNaN(kmAkhir) && kmAkhir < kmAwal) {
-    status.textContent = '❌ Km. Akhir tidak boleh lebih kecil dari Km. Awal.';
-    status.className = 'err';
-    return;
-  }
-
-  const uraian = [...document.querySelectorAll('.uraian-item')].map(el => {
-    const jenis = [...el.querySelectorAll('[data-role="jenis-box"] input[type="checkbox"]:checked')]
-                    .map(cb => cb.value);
-    return {
-      jam:        el.querySelector('.u-jam').value,
-      lokasi:     el.querySelector('.u-lokasi').value.trim(),
-      sta:        el.querySelector('.u-sta').value.trim(),
-      kategori:   el.querySelector('.u-kategori').value,
-      jenis:      jenis.join(', '),
-      keterangan: el.querySelector('.u-keterangan').value.trim()
-    };
-  });
-
-  for (let i = 0; i < uraian.length; i++) {
-    const u = uraian[i];
-    if (!u.jam || !u.lokasi || !u.sta || !u.kategori) {
-      status.textContent = `❌ Uraian #${i+1}: lengkapi Jam, Lokasi, STA, Kategori.`;
-      status.className = 'err';
-      return;
-    }
-    if (!u.jenis) {
-      status.textContent = `❌ Uraian #${i+1}: pilih minimal 1 Jenis.`;
-      status.className = 'err';
-      return;
-    }
-  }
-
-  const payload = {
-    action:   'submit',
-    tanggal:  document.getElementById('tanggal').value,
-    unit:     document.getElementById('unit').value,
-    shift:    document.getElementById('shift').value,
-    driver:   document.getElementById('driver').value,
-    codriver: document.getElementById('codriver').value, // boleh kosong
-    kmAwal:   document.getElementById('kmAwal').value,
-    kmAkhir:  document.getElementById('kmAkhir').value,
-    uraian
-  };
-
-  const wajib = ['tanggal','unit','shift','driver'];
-  for (const k of wajib) {
-    if (!payload[k]) {
-      status.textContent = '❌ Lengkapi Tanggal, Unit, Shift, Driver.';
-      status.className = 'err';
-      return;
-    }
-  }
-
-  showKonfirmasi(payload);
-});
-
-async function doSubmit(payload) {
-  const status = document.getElementById('statusMsg');
-  const btn    = document.getElementById('btnSubmit');
-
-  status.textContent = 'Mengirim laporan...';
-  status.className = 'loading';
-  btn.disabled = true;
-
-  try {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify(payload)
-    });
-    const out = await res.json();
-    if (!out.ok) throw new Error(out.error || 'Gagal menyimpan');
-
-    status.textContent = '✅ Laporan berhasil dikirim!';
-    status.className = 'ok';
-    clearDraft();
-
-    // reset
-    document.getElementById('formLaporan').reset();
-    document.getElementById('uraianContainer').innerHTML = '';
-    document.getElementById('uraianContainer').appendChild(uraianTemplate());
-    saveDraft();
-  } catch (err) {
-    status.textContent = '❌ ' + err.message;
-    status.className = 'err';
-  } finally {
-    btn.disabled = false;
-  }
-}
-
-/* ============================================================
-   ADMIN
-   ============================================================ */
-document.getElementById('btnAdmin').addEventListener('click', () => {
-  if (adminAuthenticated) {
-    openAdminPanel();
-    return;
-  }
-  openModal(`
-    <h3>🔒 Akses Admin</h3>
-    <p>Masukkan password untuk mengelola master data.</p>
-    <input type="password" id="adminPass" placeholder="Password" style="width:100%;padding:10px;border:1.4px solid #d0d5dd;border-radius:8px;font-size:.95rem">
-    <p id="adminPassErr" style="color:#d33;font-size:.8rem;margin-top:6px;display:none">Password salah</p>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">Batal</button>
-      <button class="btn-confirm" id="btnLogin">Masuk</button>
-    </div>
-  `);
-  document.getElementById('adminPass').focus();
-  const doLogin = () => {
-    const v = document.getElementById('adminPass').value;
-    if (v === ADMIN_PASSWORD) {
-      adminAuthenticated = true;
-      sessionStorage.setItem(ADMIN_AUTH_KEY, '1');
-      closeModal();
-      openAdminPanel();
-    } else {
-      document.getElementById('adminPassErr').style.display = 'block';
-    }
-  };
-  document.getElementById('btnLogin').onclick = doLogin;
-  document.getElementById('adminPass').addEventListener('keydown', e => {
-    if (e.key === 'Enter') doLogin();
-  });
-});
-
-let adminTab = 'unit';
-
-function openAdminPanel() {
-  openModal(`
-    <h3>⚙️ Admin Panel — Master Data</h3>
-    <div class="admin-tabs">
-      <button data-tab="unit">Unit</button>
-      <button data-tab="driver">Personel</button>
-      <button data-tab="lokasi">Lokasi</button>
-      <button data-tab="kategori">Kategori</button>
-      <button data-tab="jenis">Jenis</button>
-    </div>
-    <div id="adminBody"></div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">Tutup</button>
-    </div>
-  `);
-  document.querySelectorAll('.admin-tabs button').forEach(b => {
-    b.onclick = () => {
-      adminTab = b.dataset.tab;
-      renderAdminBody();
-    };
-  });
-  renderAdminBody();
-}
-
-function renderAdminBody() {
-  document.querySelectorAll('.admin-tabs button').forEach(b => {
-    b.classList.toggle('active', b.dataset.tab === adminTab);
-  });
-  const body = document.getElementById('adminBody');
-
-  if (adminTab === 'kategori' || adminTab === 'jenis') {
-    body.innerHTML = renderKategoriJenisAdmin();
-    bindKategoriJenisAdmin();
-    return;
-  }
-
-  const list = window.MASTER[adminTab] || [];
-  body.innerHTML = `
-    <div class="admin-list">
-      ${list.length ? list.map((v, i) => `
-        <div class="admin-row">
-          <span>${escapeHtml(v)}</span>
-          <button title="Hapus" data-del="${i}">×</button>
-        </div>`).join('') : '<div class="admin-note">Belum ada data</div>'}
-    </div>
-    <div class="admin-add">
-      <input id="adminNewItem" placeholder="Tambah ${adminTab} baru">
-      <button id="adminAddBtn">+</button>
-    </div>
-    <div class="admin-note">Perubahan disimpan langsung ke sheet "Data".</div>
-  `;
-
-  document.getElementById('adminAddBtn').onclick = () => addAdminItem();
-  document.getElementById('adminNewItem').addEventListener('keydown', e => {
-    if (e.key === 'Enter') addAdminItem();
-  });
-  body.querySelectorAll('[data-del]').forEach(b => {
-    b.onclick = () => deleteAdminItem(parseInt(b.dataset.del));
-  });
-}
-
-function renderKategoriJenisAdmin() {
-  const map = window.MASTER.kategoriJenisMap || {};
-  if (adminTab === 'kategori') {
-    const keys = Object.keys(map);
-    return `
-      <div class="admin-list">
-        ${keys.length ? keys.map((k, i) => `
-          <div class="admin-row">
-            <span>${escapeHtml(k)}</span>
-            <button title="Hapus" data-delkat="${i}">×</button>
-          </div>`).join('') : '<div class="admin-note">Belum ada kategori</div>'}
-      </div>
-      <div class="admin-add">
-        <input id="adminNewKat" placeholder="Tambah kategori baru">
-        <button id="adminAddKat">+</button>
-      </div>
-      <div class="admin-note">Menghapus kategori akan menghapus semua jenis di dalamnya.</div>
-    `;
-  } else {
-    const katList = Object.keys(map);
-    if (!katList.length) return '<div class="admin-note">Tambahkan kategori dulu.</div>';
-    let html = `<label style="font-size:.8rem;font-weight:700;color:#555">Pilih Kategori:</label>
-      <select id="adminKatSel" style="width:100%;padding:8px;margin:4px 0 8px;border:1.4px solid #d0d5dd;border-radius:8px">`;
-    katList.forEach(k => html += `<option>${escapeHtml(k)}</option>`);
-    html += `</select><div id="adminJenisList"></div>
-      <div class="admin-add">
-        <input id="adminNewJenis" placeholder="Tambah jenis">
-        <button id="adminAddJenis">+</button>
-      </div>`;
-    return html;
-  }
-}
-
-function bindKategoriJenisAdmin() {
-  const map = window.MASTER.kategoriJenisMap || {};
-  if (adminTab === 'kategori') {
-    document.getElementById('adminAddKat').onclick = () => {
-      const v = document.getElementById('adminNewKat').value.trim();
-      if (!v) return;
-      if (map[v]) return toast('Kategori sudah ada');
-      map[v] = [];
-      apiAdminSave('addKategori', { kategori: v }).then(() => {
-        toast('Kategori ditambahkan');
-        renderAdminBody();
-        refreshAfterAdmin();
-      });
-    };
-    document.querySelectorAll('[data-delkat]').forEach(b => {
-      b.onclick = () => {
-        const k = Object.keys(map)[parseInt(b.dataset.delkat)];
-        if (!confirm(`Hapus kategori "${k}" dan semua jenisnya?`)) return;
-        delete map[k];
-        apiAdminSave('delKategori', { kategori: k }).then(() => {
-          toast('Kategori dihapus');
-          renderAdminBody();
-          refreshAfterAdmin();
-        });
-      };
-    });
-    return;
-  }
-
-  // jenis tab
-  const sel = document.getElementById('adminKatSel');
-  const renderJenis = () => {
-    const kat = sel.value;
-    const arr = map[kat] || [];
-    document.getElementById('adminJenisList').innerHTML = `
-      <div class="admin-list">
-        ${arr.length ? arr.map((j, i) => `
-          <div class="admin-row">
-            <span>${escapeHtml(j)}</span>
-            <button data-deljenis="${i}">×</button>
-          </div>`).join('') : '<div class="admin-note">Belum ada jenis</div>'}
-      </div>`;
-    document.querySelectorAll('[data-deljenis]').forEach(b => {
-      b.onclick = () => {
-        const j = arr[parseInt(b.dataset.deljenis)];
-        if (!confirm(`Hapus jenis "${j}"?`)) return;
-        apiAdminSave('delJenis', { kategori: kat, jenis: j }).then(() => {
-          toast('Jenis dihapus');
-          renderJenis();
-          refreshAfterAdmin();
-        });
-      };
-    });
-  };
-  sel.onchange = renderJenis;
-  renderJenis();
-  document.getElementById('adminAddJenis').onclick = () => {
-    const v = document.getElementById('adminNewJenis').value.trim();
-    if (!v) return;
-    const kat = sel.value;
-    if ((map[kat] || []).includes(v)) return toast('Jenis sudah ada');
-    apiAdminSave('addJenis', { kategori: kat, jenis: v }).then(() => {
-      toast('Jenis ditambahkan');
-      document.getElementById('adminNewJenis').value = '';
-      renderJenis();
-      refreshAfterAdmin();
-    });
-  };
-}
-
-function addAdminItem() {
-  const v = document.getElementById('adminNewItem').value.trim();
-  if (!v) return;
-  const arr = window.MASTER[adminTab] || [];
-  if (arr.includes(v)) return toast('Sudah ada');
-  apiAdminSave('addItem', { field: adminTab, value: v }).then(() => {
-    toast('Ditambahkan');
-    arr.push(v);
-    renderAdminBody();
-    refreshAfterAdmin();
-  });
-}
-
-function deleteAdminItem(idx) {
-  const arr = window.MASTER[adminTab] || [];
-  const v = arr[idx];
-  if (!confirm(`Hapus "${v}"?`)) return;
-  apiAdminSave('delItem', { field: adminTab, value: v }).then(() => {
-    toast('Dihapus');
-    arr.splice(idx, 1);
-    renderAdminBody();
-    refreshAfterAdmin();
-  });
-}
-
-async function apiAdminSave(action, params) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ action, ...params })
-  });
-  const out = await res.json();
-  if (!out.ok) throw new Error(out.error || 'Gagal');
-  return out;
-}
-
-async function refreshAfterAdmin() {
-  // reload master agar sinkron dengan sheet
-  try {
-    const res = await fetch(`${API_URL}?action=getMaster`);
-    const data = await res.json();
-    window.MASTER = {
-      unit: data.unit || [],
-      driver: data.driver || [],
-      lokasi: data.lokasi || [],
-      kategoriJenisMap: data.kategoriJenisMap || {}
-    };
-    fillSelect('unit', window.MASTER.unit);
-    fillSelect('driver', window.MASTER.driver);
-    fillSelect('codriver', window.MASTER.driver, true);
-    document.querySelectorAll('.u-kategori').forEach(sel => {
-      const cur = sel.value;
-      fillKategoriSelect(sel);
-      sel.value = cur;
-    });
-    ensureLokasiDatalist();
-  } catch {}
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
-
-/* ============================================================
-   INIT
-   ============================================================ */
-document.getElementById('uraianContainer').appendChild(uraianTemplate());
-loadMasterData();
-</script>
-</body>
-</html>
+      <b>Tanggal:</b> ${payload.tanggal ||
