@@ -17,133 +17,182 @@
     min-height: 100vh;
   }
 
-  /* ================= HEADER ================= */
+  /* ================= HEADER (TIPIS) ================= */
   header {
     background: linear-gradient(135deg, #1e3c72, #2a5298);
     color: #fff;
-    padding: 26px 16px 22px;
+    padding: 10px 14px;
     text-align: center;
-    border-radius: 0 0 22px 22px;
-    box-shadow: 0 4px 14px rgba(0,0,0,.18);
     position: sticky;
     top: 0;
     z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
   }
-  header h1 { font-size: 1.28rem; line-height: 1.35; font-weight: 700; letter-spacing: .2px; }
-  header p  { font-size: .78rem; opacity: .85; margin-top: 4px; }
+  header h1 {
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: .2px;
+    line-height: 1.2;
+  }
 
   /* ================= FORM ================= */
-  form { padding: 16px; max-width: 640px; margin: 0 auto; }
+  form { padding: 12px; max-width: 640px; margin: 0 auto; }
 
   .card {
     background: #fff;
-    border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.07);
   }
   .card h2 {
-    font-size: 1rem;
+    font-size: .9rem;
     color: #1e3c72;
-    margin-bottom: 14px;
-    border-left: 4px solid #2a5298;
-    padding-left: 8px;
+    margin-bottom: 10px;
+    border-left: 3px solid #2a5298;
+    padding-left: 7px;
   }
 
-  label {
-    display: block;
-    font-size: .85rem;
-    font-weight: 600;
-    color: #444;
-    margin-bottom: 12px;
+  /* ================= GRID ================= */
+  .grid { display: grid; gap: 8px; margin-bottom: 8px; }
+  .g3 { grid-template-columns: 1fr 1fr 1fr; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g1 { grid-template-columns: 1fr; }
+  @media (max-width: 360px) {
+    .g3 { grid-template-columns: 1fr 1fr; }  /* HP kecil: 3→2 */
   }
-  input, select, textarea {
+
+  /* ================= FIELD ================= */
+  .field { display: flex; flex-direction: column; }
+  .field > span {
+    font-size: .72rem;
+    font-weight: 700;
+    color: #555;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+    letter-spacing: .2px;
+  }
+  .field input, .field select, .field textarea {
     width: 100%;
-    padding: 11px 12px;
-    margin-top: 4px;
-    border: 1.5px solid #d0d5dd;
-    border-radius: 10px;
-    font-size: .95rem;
+    padding: 8px 9px;
+    border: 1.4px solid #d0d5dd;
+    border-radius: 8px;
+    font-size: .85rem;
     font-family: inherit;
     background: #fafbfc;
     color: #1a1a1a;
-    transition: border-color .2s, background .2s;
   }
-  input:focus, select:focus, textarea:focus {
+  .field input:focus, .field select:focus, .field textarea:focus {
     outline: none;
     border-color: #2a5298;
     background: #fff;
   }
-  textarea { resize: vertical; min-height: 60px; }
+  .field textarea { resize: vertical; min-height: 48px; }
 
-  /* ================= URAIAN DINAMIS ================= */
+  /* ================= URAIAN ITEM ================= */
   .uraian-item {
     border: 1px dashed #c5cbd6;
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 12px;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
     position: relative;
     background: #f9fafc;
   }
   .uraian-item .btn-hapus {
     position: absolute;
-    top: 8px; right: 8px;
+    top: 6px; right: 6px;
     background: #ffe5e5; color: #d33;
     border: none; border-radius: 50%;
-    width: 28px; height: 28px;
-    font-size: 1.1rem; line-height: 1;
+    width: 24px; height: 24px;
+    font-size: .95rem; line-height: 1;
     cursor: pointer;
     display: flex; align-items: center; justify-content: center;
+    z-index: 2;
   }
   .uraian-item .btn-hapus:active { transform: scale(.92); }
+
+  /* ================= CHECKBOX JENIS ================= */
+  .jenis-box {
+    border: 1.4px solid #d0d5dd;
+    border-radius: 8px;
+    padding: 6px;
+    background: #fafbfc;
+    max-height: 120px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: .82rem;
+  }
+  .jenis-box label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 4px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    font-size: .82rem;
+    color: #333;
+    margin: 0;
+  }
+  .jenis-box label:hover { background: #eef3fb; }
+  .jenis-box input[type="checkbox"] {
+    width: 15px; height: 15px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: #2a5298;
+  }
+  .jenis-box .empty-msg {
+    font-size: .75rem;
+    color: #999;
+    font-style: italic;
+    padding: 4px;
+  }
 
   /* ================= TOMBOL ================= */
   .btn-primary, .btn-secondary {
     width: 100%;
-    padding: 14px;
+    padding: 11px;
     border: none;
-    border-radius: 12px;
-    font-size: 1rem;
+    border-radius: 10px;
+    font-size: .92rem;
     font-weight: 700;
     cursor: pointer;
-    margin-top: 8px;
     font-family: inherit;
   }
   .btn-primary {
     background: linear-gradient(135deg, #1e3c72, #2a5298);
     color: #fff;
-    box-shadow: 0 4px 12px rgba(30,60,114,.3);
+    box-shadow: 0 3px 10px rgba(30,60,114,.3);
+    margin-top: 6px;
   }
   .btn-primary:active { transform: scale(.98); }
   .btn-primary:disabled { opacity: .6; }
   .btn-secondary {
     background: #e8eef7;
     color: #1e3c72;
-    margin-bottom: 8px;
+    margin-top: 4px;
   }
   .btn-secondary:active { background: #d6e0f0; }
 
   /* ================= STATUS ================= */
   #statusMsg {
     text-align: center;
-    margin-top: 12px;
+    margin-top: 10px;
     font-weight: 600;
-    font-size: .9rem;
-    min-height: 1.4em;
+    font-size: .85rem;
+    min-height: 1.3em;
   }
   #statusMsg.ok  { color: #1a8b3c; }
   #statusMsg.err { color: #d33; }
   #statusMsg.loading { color: #2a5298; }
-
-  /* ================= LOADING OVERLAY (opsional) ================= */
-  .hidden { display: none !important; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Laporan Pemantauan<br>Patroli Jalan Tol</h1>
-  <p>Isi form di bawah dengan lengkap</p>
+  <h1>Laporan Pemantauan Patroli Jalan Tol</h1>
 </header>
 
 <form id="formLaporan" novalidate>
@@ -152,44 +201,50 @@
   <section class="card">
     <h2>A. Informasi Umum</h2>
 
-    <label>Tanggal Bertugas
-      <input type="date" id="tanggal" required>
-    </label>
+    <!-- Tanggal | Unit | Shift -->
+    <div class="grid g3">
+      <div class="field">
+        <span>Tanggal</span>
+        <input type="date" id="tanggal" required>
+      </div>
+      <div class="field">
+        <span>Unit</span>
+        <select id="unit" required><option value="">--</option></select>
+      </div>
+      <div class="field">
+        <span>Shift</span>
+        <select id="shift" required>
+          <option value="">--</option>
+          <option>Shift 1</option>
+          <option>Shift 2</option>
+          <option>Shift 3</option>
+        </select>
+      </div>
+    </div>
 
-    <label>Unit
-      <select id="unit" required>
-        <option value="">-- Pilih Unit --</option>
-      </select>
-    </label>
+    <!-- Driver | Co-Driver -->
+    <div class="grid g2">
+      <div class="field">
+        <span>Driver</span>
+        <select id="driver" required><option value="">--</option></select>
+      </div>
+      <div class="field">
+        <span>Co-Driver</span>
+        <select id="codriver" required><option value="">--</option></select>
+      </div>
+    </div>
 
-    <label>Shift
-      <select id="shift" required>
-        <option value="">-- Pilih Shift --</option>
-        <option>Shift 1</option>
-        <option>Shift 2</option>
-        <option>Shift 3</option>
-      </select>
-    </label>
-
-    <label>Driver
-      <select id="driver" required>
-        <option value="">-- Pilih Driver --</option>
-      </select>
-    </label>
-
-    <label>Co-Driver
-      <select id="codriver" required>
-        <option value="">-- Pilih Co-Driver --</option>
-      </select>
-    </label>
-
-    <label>Km. Awal
-      <input type="number" id="kmAwal" step="0.1" inputmode="decimal" required>
-    </label>
-
-    <label>Km. Akhir
-      <input type="number" id="kmAkhir" step="0.1" inputmode="decimal" required>
-    </label>
+    <!-- Km Awal | Km Akhir -->
+    <div class="grid g2">
+      <div class="field">
+        <span>Km. Awal</span>
+        <input type="number" id="kmAwal" step="0.1" inputmode="decimal" required>
+      </div>
+      <div class="field">
+        <span>Km. Akhir</span>
+        <input type="number" id="kmAkhir" step="0.1" inputmode="decimal" required>
+      </div>
+    </div>
   </section>
 
   <!-- B. URAIAN PEMANTAUAN -->
@@ -207,52 +262,55 @@
 
 <script>
 /* ============================================================
-   KONFIGURASI — GANTI dengan URL Web App Apps Script Anda
+   KONFIGURASI
    ============================================================ */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzcml-Z0aywKjJOFL_8ApX8yMmT3Vnp3G3jzoUIu6VG9Qy8ENxHVB2wxRXxn8_e4Jmjmw/exec';
 
 /* ============================================================
-   STATE GLOBAL
+   STATE
+   - kategoriJenisMap: { "Sarana Prasarana": ["A","B"], ... }
    ============================================================ */
-window.MASTER = { unit: [], driver: [], kategori: [], jenis: [] };
+window.MASTER = { unit: [], driver: [], kategoriJenisMap: {} };
 
 /* ============================================================
-   1. AMBIL MASTER DATA DARI SHEET "Data"
+   1. LOAD MASTER DATA
    ============================================================ */
 async function loadMasterData() {
   const status = document.getElementById('statusMsg');
-  status.textContent = 'Memuat data dropdown...';
+  status.textContent = 'Memuat data...';
   status.className = 'loading';
 
   try {
     const res = await fetch(`${API_URL}?action=getMaster`);
+    const text = await res.text();
+
+    let data;
+    try { data = JSON.parse(text); }
+    catch { throw new Error('Respons bukan JSON. Cek deployment (harus "Anyone").'); }
+
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
+    if (data.error) throw new Error(data.error);
 
     window.MASTER = {
       unit: data.unit || [],
       driver: data.driver || [],
-      kategori: data.kategori || [],
-      jenis: data.jenis || []
+      kategoriJenisMap: data.kategoriJenisMap || {}
     };
 
     fillSelect('unit', window.MASTER.unit);
     fillSelect('driver', window.MASTER.driver);
     fillSelect('codriver', window.MASTER.driver);
 
-    // isi semua dropdown yang sudah dirender (jika ada)
+    // isi ulang dropdown kategori yang sudah dirender
     document.querySelectorAll('.u-kategori').forEach(sel => {
-      fillSelectEl(sel, window.MASTER.kategori);
-    });
-    document.querySelectorAll('.u-jenis').forEach(sel => {
-      fillSelectEl(sel, window.MASTER.jenis);
+      fillKategoriSelect(sel);
     });
 
     status.textContent = '';
     status.className = '';
   } catch (e) {
-    console.error('Gagal load master data:', e);
-    status.textContent = '⚠️ Gagal memuat data dropdown. Cek koneksi/API.';
+    console.error('Gagal load:', e);
+    status.innerHTML = '⚠️ ' + e.message;
     status.className = 'err';
   }
 }
@@ -260,62 +318,82 @@ async function loadMasterData() {
 function fillSelect(id, items) {
   const sel = document.getElementById(id);
   if (!sel) return;
-  // hapus opsi lama (kecuali placeholder pertama)
   while (sel.options.length > 1) sel.remove(1);
   items.forEach(v => {
     const opt = document.createElement('option');
-    opt.value = v;
-    opt.textContent = v;
+    opt.value = v; opt.textContent = v;
     sel.appendChild(opt);
   });
 }
 
-function fillSelectEl(sel, items) {
+function fillKategoriSelect(sel) {
   while (sel.options.length > 1) sel.remove(1);
-  items.forEach(v => {
-    const o = document.createElement('option');
-    o.value = v;
-    o.textContent = v;
-    sel.appendChild(o);
+  Object.keys(window.MASTER.kategoriJenisMap).forEach(k => {
+    const opt = document.createElement('option');
+    opt.value = k; opt.textContent = k;
+    sel.appendChild(opt);
   });
 }
 
 /* ============================================================
-   2. TEMPLATE URAIAN DINAMIS
+   2. TEMPLATE URAIAN
    ============================================================ */
 function uraianTemplate() {
   const wrap = document.createElement('div');
   wrap.className = 'uraian-item';
   wrap.innerHTML = `
     <button type="button" class="btn-hapus" title="Hapus">×</button>
-    <label>Jam
-      <input type="time" class="u-jam" required>
-    </label>
-    <label>Lokasi
-      <input type="text" class="u-lokasi" placeholder="Nama lokasi" required>
-    </label>
-    <label>STA
-      <input type="text" class="u-sta" placeholder="Contoh: 12+500" required>
-    </label>
-    <label>Kategori Pemantauan
-      <select class="u-kategori" required>
-        <option value="">-- Pilih --</option>
-      </select>
-    </label>
-    <label>Jenis Pemantauan
-      <select class="u-jenis" required>
-        <option value="">-- Pilih --</option>
-      </select>
-    </label>
-    <label>Keterangan (opsional)
+
+    <!-- Jam | Lokasi | STA -->
+    <div class="grid g3">
+      <div class="field">
+        <span>Jam</span>
+        <input type="time" class="u-jam" required>
+      </div>
+      <div class="field">
+        <span>Lokasi</span>
+        <input type="text" class="u-lokasi" placeholder="Nama lokasi" required>
+      </div>
+      <div class="field">
+        <span>STA</span>
+        <input type="text" class="u-sta" placeholder="12+500" required>
+      </div>
+    </div>
+
+    <!-- Kategori | Jenis -->
+    <div class="grid g2">
+      <div class="field">
+        <span>Kategori</span>
+        <select class="u-kategori" required>
+          <option value="">-- Pilih --</option>
+        </select>
+      </div>
+      <div class="field">
+        <span>Jenis (bisa lebih dari 1)</span>
+        <div class="jenis-box" data-role="jenis-box">
+          <div class="empty-msg">Pilih kategori dulu</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Keterangan -->
+    <div class="field">
+      <span>Keterangan (opsional)</span>
       <textarea class="u-keterangan" placeholder="Catatan tambahan..."></textarea>
-    </label>
+    </div>
   `;
 
-  // isi dropdown kategori & jenis dari master
-  fillSelectEl(wrap.querySelector('.u-kategori'), window.MASTER.kategori);
-  fillSelectEl(wrap.querySelector('.u-jenis'), window.MASTER.jenis);
+  const kategoriSel = wrap.querySelector('.u-kategori');
+  const jenisBox    = wrap.querySelector('[data-role="jenis-box"]');
 
+  fillKategoriSelect(kategoriSel);
+
+  // saat kategori berubah → render checkbox jenis sesuai baris
+  kategoriSel.addEventListener('change', () => {
+    renderJenisCheckbox(jenisBox, kategoriSel.value);
+  });
+
+  // hapus
   wrap.querySelector('.btn-hapus').onclick = () => {
     if (document.querySelectorAll('.uraian-item').length <= 1) {
       alert('Minimal satu uraian pemantauan harus diisi.');
@@ -327,18 +405,38 @@ function uraianTemplate() {
   return wrap;
 }
 
+// render checkbox jenis sesuai kategori
+function renderJenisCheckbox(box, kategori) {
+  box.innerHTML = '';
+  const list = window.MASTER.kategoriJenisMap[kategori];
+
+  if (!kategori || !list || list.length === 0) {
+    box.innerHTML = '<div class="empty-msg">Pilih kategori dulu</div>';
+    return;
+  }
+
+  list.forEach(item => {
+    const lbl = document.createElement('label');
+    const cb  = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = item;
+    lbl.appendChild(cb);
+    lbl.appendChild(document.createTextNode(item));
+    box.appendChild(lbl);
+  });
+}
+
 document.getElementById('btnTambahUraian').addEventListener('click', () => {
   document.getElementById('uraianContainer').appendChild(uraianTemplate());
 });
 
 /* ============================================================
-   3. SUBMIT FORM
+   3. SUBMIT
    ============================================================ */
 document.getElementById('formLaporan').addEventListener('submit', async (e) => {
   e.preventDefault();
-
-  const status  = document.getElementById('statusMsg');
-  const btn     = document.getElementById('btnSubmit');
+  const status = document.getElementById('statusMsg');
+  const btn    = document.getElementById('btnSubmit');
 
   // validasi Km
   const kmAwal  = parseFloat(document.getElementById('kmAwal').value);
@@ -350,20 +448,29 @@ document.getElementById('formLaporan').addEventListener('submit', async (e) => {
   }
 
   // kumpulkan uraian
-  const uraian = [...document.querySelectorAll('.uraian-item')].map(el => ({
-    jam:        el.querySelector('.u-jam').value,
-    lokasi:     el.querySelector('.u-lokasi').value.trim(),
-    sta:        el.querySelector('.u-sta').value.trim(),
-    kategori:   el.querySelector('.u-kategori').value,
-    jenis:      el.querySelector('.u-jenis').value,
-    keterangan: el.querySelector('.u-keterangan').value.trim()
-  }));
+  const uraian = [...document.querySelectorAll('.uraian-item')].map(el => {
+    const jenisChecked = [...el.querySelectorAll('[data-role="jenis-box"] input[type="checkbox"]:checked')]
+                          .map(cb => cb.value);
+    return {
+      jam:        el.querySelector('.u-jam').value,
+      lokasi:     el.querySelector('.u-lokasi').value.trim(),
+      sta:        el.querySelector('.u-sta').value.trim(),
+      kategori:   el.querySelector('.u-kategori').value,
+      jenis:      jenisChecked.join(', '),   // multi → gabung koma
+      keterangan: el.querySelector('.u-keterangan').value.trim()
+    };
+  });
 
-  // validasi uraian wajib
+  // validasi uraian
   for (let i = 0; i < uraian.length; i++) {
     const u = uraian[i];
-    if (!u.jam || !u.lokasi || !u.sta || !u.kategori || !u.jenis) {
-      status.textContent = `❌ Uraian #${i+1}: lengkapi Jam, Lokasi, STA, Kategori, dan Jenis.`;
+    if (!u.jam || !u.lokasi || !u.sta || !u.kategori) {
+      status.textContent = `❌ Uraian #${i+1}: lengkapi Jam, Lokasi, STA, dan Kategori.`;
+      status.className = 'err';
+      return;
+    }
+    if (!u.jenis) {
+      status.textContent = `❌ Uraian #${i+1}: pilih minimal 1 Jenis.`;
       status.className = 'err';
       return;
     }
@@ -371,7 +478,7 @@ document.getElementById('formLaporan').addEventListener('submit', async (e) => {
 
   const payload = {
     action: 'submit',
-    tanggal: document.getElementById('tanggal').value,
+    tanggal:  document.getElementById('tanggal').value,
     unit:     document.getElementById('unit').value,
     shift:    document.getElementById('shift').value,
     driver:   document.getElementById('driver').value,
@@ -381,7 +488,6 @@ document.getElementById('formLaporan').addEventListener('submit', async (e) => {
     uraian
   };
 
-  // validasi field wajib informasi umum
   const wajib = ['tanggal','unit','shift','driver','codriver'];
   for (const k of wajib) {
     if (!payload[k]) {
@@ -391,7 +497,6 @@ document.getElementById('formLaporan').addEventListener('submit', async (e) => {
     }
   }
 
-  // kirim
   status.textContent = 'Mengirim laporan...';
   status.className = 'loading';
   btn.disabled = true;
@@ -399,7 +504,6 @@ document.getElementById('formLaporan').addEventListener('submit', async (e) => {
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
-      // text/plain menghindari preflight CORS (Apps Script tidak handle OPTIONS)
       headers: { 'Content-Type': 'text/plain' },
       body: JSON.stringify(payload)
     });
@@ -409,7 +513,6 @@ document.getElementById('formLaporan').addEventListener('submit', async (e) => {
     status.textContent = '✅ Laporan berhasil dikirim!';
     status.className = 'ok';
 
-    // reset form
     e.target.reset();
     document.getElementById('uraianContainer').innerHTML = '';
     document.getElementById('uraianContainer').appendChild(uraianTemplate());
@@ -424,9 +527,7 @@ document.getElementById('formLaporan').addEventListener('submit', async (e) => {
 /* ============================================================
    4. INIT
    ============================================================ */
-// render satu uraian default
 document.getElementById('uraianContainer').appendChild(uraianTemplate());
-// load master data
 loadMasterData();
 </script>
 </body>
