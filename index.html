@@ -233,6 +233,106 @@
     font-size: .82rem; line-height: 1.6;
   }
   .konfirmasi-box b { color: #1e3c72; }
+
+  /* ============================================================
+     BARU: FLOATING NOTCH TAB BAR
+     ============================================================ */
+  .tabbar-notch {
+    position: fixed;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 640px;
+    background: #fff;
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -4px 20px rgba(0,0,0,.12);
+    z-index: 60;
+    padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    display: flex; gap: 8px;
+  }
+  .tabbar-notch::before {
+    content: '';
+    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+    width: 40px; height: 4px; background: #d0d5dd; border-radius: 2px;
+  }
+  .tabbar-notch button {
+    flex: 1; padding: 10px 8px;
+    border: none; border-radius: 14px;
+    background: #f0f2f5; color: #555;
+    font-size: .82rem; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: all .2s;
+  }
+  .tabbar-notch button .tab-icon { font-size: 1.1rem; line-height: 1; }
+  .tabbar-notch button.active {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(30,60,114,.35);
+  }
+
+  /* BARU: Panel Laporan */
+  .panel-laporan { display: none; padding: 0 12px 100px; max-width: 640px; margin: 0 auto; }
+  .panel-laporan.active { display: block; }
+  .panel-tulis { padding-bottom: 100px; }
+  .panel-tulis.hidden { display: none; }
+
+  /* BARU: Filter */
+  .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .filter-grid .field { margin: 0; }
+  .filter-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .filter-actions button { flex: 1; }
+  .btn-filter {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    color: #fff; border: none; border-radius: 10px;
+    padding: 10px; font-weight: 700; font-size: .85rem; cursor: pointer;
+  }
+  .btn-reset-filter {
+    background: #e8eef7; color: #1e3c72; border: none;
+    border-radius: 10px; padding: 10px; font-weight: 700;
+    font-size: .85rem; cursor: pointer;
+  }
+
+  /* BARU: Kartu hasil laporan */
+  .laporan-card {
+    background: #fff; border-radius: 12px; padding: 12px;
+    margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.07);
+    border-left: 4px solid #2a5298;
+  }
+  .laporan-card .lc-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 6px; gap: 8px;
+  }
+  .laporan-card .lc-title { font-weight: 700; color: #1e3c72; font-size: .9rem; }
+  .laporan-card .lc-sub { font-size: .75rem; color: #666; margin-top: 2px; }
+  .laporan-card .lc-badge {
+    background: #eef3fb; color: #2a5298;
+    padding: 3px 8px; border-radius: 8px;
+    font-size: .7rem; font-weight: 700; white-space: nowrap;
+  }
+  .laporan-card .lc-uraian {
+    background: #f9fafc; border-radius: 8px;
+    padding: 8px; margin-top: 6px;
+    font-size: .78rem; line-height: 1.5;
+  }
+  .laporan-card .lc-uraian .lc-ur-item {
+    padding: 6px 0; border-bottom: 1px dashed #e2e6ee;
+  }
+  .laporan-card .lc-uraian .lc-ur-item:last-child { border-bottom: none; }
+  .laporan-card .lc-ur-item b { color: #1e3c72; }
+  .laporan-card .lc-ur-item .lc-tag {
+    display: inline-block; background: #e8eef7; color: #2a5298;
+    padding: 1px 6px; border-radius: 6px; font-size: .7rem; margin: 1px 2px 1px 0;
+  }
+  .laporan-card .lc-empty { color: #999; font-style: italic; font-size: .78rem; }
+  .empty-state { text-align: center; padding: 30px 16px; color: #999; font-size: .85rem; }
+  .loading-state { text-align: center; padding: 24px; color: #2a5298; font-size: .85rem; }
+
+  /* BARU: Modal peringatan shift */
+  .warning-box {
+    background: #fff8e6; border: 1px solid #f0d58a;
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
+    font-size: .82rem; line-height: 1.6; color: #7a5a00;
+  }
+  .warning-box b { color: #6b4a00; }
 </style>
 </head>
 <body>
@@ -242,62 +342,128 @@
   <button id="btnAdmin" type="button">🔒 Admin</button>
 </header>
 
-<div class="info-sticky">
-  <section class="card">
-    <h2>A. Informasi Umum</h2>
-    <div class="grid g3">
+<!-- ================= PANEL TULIS (dibungkus) ================= -->
+<div class="panel-tulis" id="panelTulis">
+
+  <div class="info-sticky">
+    <section class="card">
+      <h2>A. Informasi Umum</h2>
+      <div class="grid g3">
+        <div class="field">
+          <span>Tanggal</span>
+          <input type="date" id="tanggal">
+        </div>
+        <div class="field">
+          <span>Unit</span>
+          <select id="unit"><option value="">--</option></select>
+        </div>
+        <div class="field">
+          <span>Shift</span>
+          <select id="shift">
+            <option value="">--</option>
+            <option>Shift 1</option>
+            <option>Shift 2</option>
+            <option>Shift 3</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid g2">
+        <div class="field">
+          <span>Driver</span>
+          <select id="driver"><option value="">--</option></select>
+        </div>
+        <div class="field">
+          <span>Co-Driver <em style="font-weight:400;text-transform:none;color:#999">(opsional)</em></span>
+          <select id="codriver"><option value="">-- Tidak ada --</option></select>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-bottom:0">
+        <div class="field">
+          <span>Km. Awal</span>
+          <input type="number" id="kmAwal" step="0.1" inputmode="decimal">
+        </div>
+        <div class="field">
+          <span>Km. Akhir</span>
+          <input type="number" id="kmAkhir" step="0.1" inputmode="decimal">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <form id="formLaporan" novalidate>
+    <section class="card section-uraian">
+      <h2>B. Uraian Pemantauan</h2>
+      <div id="uraianContainer"></div>
+      <button type="button" id="btnTambahUraian" class="btn-secondary">
+        + Tambah Uraian
+      </button>
+    </section>
+    <button type="submit" class="btn-primary" id="btnSubmit">Kirim Laporan</button>
+    <p id="statusMsg"></p>
+  </form>
+
+</div>
+<!-- ================= /PANEL TULIS ================= -->
+
+<!-- ================= BARU: PANEL LAPORAN ================= -->
+<div class="panel-laporan" id="panelLaporan">
+  <section class="card" style="margin-top:12px">
+    <h2>Filter Laporan</h2>
+    <div class="filter-grid">
       <div class="field">
-        <span>Tanggal</span>
-        <input type="date" id="tanggal">
+        <span>Tanggal Dari</span>
+        <input type="date" id="fTanggalDari">
+      </div>
+      <div class="field">
+        <span>Tanggal Sampai</span>
+        <input type="date" id="fTanggalSampai">
       </div>
       <div class="field">
         <span>Unit</span>
-        <select id="unit"><option value="">--</option></select>
+        <select id="fUnit"><option value="">Semua</option></select>
       </div>
       <div class="field">
         <span>Shift</span>
-        <select id="shift">
-          <option value="">--</option>
+        <select id="fShift">
+          <option value="">Semua</option>
           <option>Shift 1</option>
           <option>Shift 2</option>
           <option>Shift 3</option>
         </select>
       </div>
+      <div class="field">
+        <span>Lokasi</span>
+        <select id="fLokasi"><option value="">Semua</option></select>
+      </div>
+      <div class="field">
+        <span>Kategori</span>
+        <select id="fKategori"><option value="">Semua</option></select>
+      </div>
+      <div class="field">
+        <span>Jenis</span>
+        <select id="fJenis"><option value="">Semua</option></select>
+      </div>
     </div>
-    <div class="grid g2">
-      <div class="field">
-        <span>Driver</span>
-        <select id="driver"><option value="">--</option></select>
-      </div>
-      <div class="field">
-        <span>Co-Driver <em style="font-weight:400;text-transform:none;color:#999">(opsional)</em></span>
-        <select id="codriver"><option value="">-- Tidak ada --</option></select>
-      </div>
-    </div>
-    <div class="grid g2" style="margin-bottom:0">
-      <div class="field">
-        <span>Km. Awal</span>
-        <input type="number" id="kmAwal" step="0.1" inputmode="decimal">
-      </div>
-      <div class="field">
-        <span>Km. Akhir</span>
-        <input type="number" id="kmAkhir" step="0.1" inputmode="decimal">
-      </div>
+    <div class="filter-actions">
+      <button class="btn-reset-filter" id="btnResetFilter">Reset</button>
+      <button class="btn-filter" id="btnTerapkanFilter">Terapkan Filter</button>
     </div>
   </section>
+  <div id="laporanResult"></div>
 </div>
+<!-- ================= /PANEL LAPORAN ================= -->
 
-<form id="formLaporan" novalidate>
-  <section class="card section-uraian">
-    <h2>B. Uraian Pemantauan</h2>
-    <div id="uraianContainer"></div>
-    <button type="button" id="btnTambahUraian" class="btn-secondary">
-      + Tambah Uraian
-    </button>
-  </section>
-  <button type="submit" class="btn-primary" id="btnSubmit">Kirim Laporan</button>
-  <p id="statusMsg"></p>
-</form>
+<!-- ================= BARU: TAB BAR ================= -->
+<div class="tabbar-notch" id="tabbar">
+  <button class="active" data-tab="tulis">
+    <span class="tab-icon">📝</span>
+    <span>Tulis Laporan</span>
+  </button>
+  <button data-tab="laporan">
+    <span class="tab-icon">📊</span>
+    <span>Lihat Laporan</span>
+  </button>
+</div>
 
 <div class="toast" id="toast"></div>
 <div class="modal-bg" id="modalBg">
@@ -636,6 +802,64 @@ function showKonfirmasi(payload) {
 }
 
 /* ============================================================
+   BARU: CEK SHIFT SEBELUMNYA (backend call)
+   ============================================================ */
+async function checkPreviousShift(tanggal, unit, shift) {
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'checkPreviousShift', tanggal, unit, shift })
+    });
+    return await res.json();
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
+/* Helper: info shift sebelumnya */
+function getPrevShiftInfo(shift) {
+  if (shift === 'Shift 1') return { label: 'Shift 3 (hari sebelumnya)', prevShift: 'Shift 3', dayOffset: -1 };
+  if (shift === 'Shift 2') return { label: 'Shift 1 (hari ini)', prevShift: 'Shift 1', dayOffset: 0 };
+  if (shift === 'Shift 3') return { label: 'Shift 2 (hari ini)', prevShift: 'Shift 2', dayOffset: 0 };
+  return null;
+}
+
+/* BARU: Modal peringatan shift sebelumnya + password konfirmasi */
+function showWarningPrevShift(payload, cek) {
+  const info = getPrevShiftInfo(payload.shift);
+  openModal(`
+    <h3>⚠️ Peringatan Shift Sebelumnya</h3>
+    <div class="warning-box">
+      Laporan <b>${info.label}</b> untuk unit <b>${escapeHtml(payload.unit)}</b>
+      pada tanggal <b>${escapeHtml(cek.prevTanggal || payload.tanggal)}</b> <b>BELUM ADA</b>.<br><br>
+      Biasanya laporan shift sebelumnya harus diisi terlebih dahulu.
+    </div>
+    <p>Jika Anda yakin ingin tetap mengirim laporan <b>${escapeHtml(payload.shift)}</b>,
+       ketik password konfirmasi di bawah ini:</p>
+    <input type="password" id="prevShiftPass" placeholder="Password konfirmasi"
+           style="width:100%;padding:10px;border:1.4px solid #d0d5dd;border-radius:8px;font-size:.95rem">
+    <p id="prevShiftErr" style="color:#d33;font-size:.8rem;margin-top:6px;display:none">Password salah</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-confirm" id="btnPrevShiftConfirm">Lanjut Kirim</button>
+    </div>
+  `);
+  const input = document.getElementById('prevShiftPass');
+  input.focus();
+  const doConfirm = () => {
+    if (input.value === 'konfirmasi') {
+      closeModal();
+      showKonfirmasi(payload);
+    } else {
+      document.getElementById('prevShiftErr').style.display = 'block';
+    }
+  };
+  document.getElementById('btnPrevShiftConfirm').onclick = doConfirm;
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') doConfirm(); });
+}
+
+/* ============================================================
    SUBMIT
    ============================================================ */
 document.getElementById('formLaporan').addEventListener('submit', async (e) => {
@@ -697,6 +921,34 @@ document.getElementById('formLaporan').addEventListener('submit', async (e) => {
       return;
     }
   }
+
+  /* ===== BARU: CEK SHIFT SEBELUMNYA ===== */
+  status.textContent = 'Memeriksa shift sebelumnya...';
+  status.className = 'loading';
+
+  const cek = await checkPreviousShift(payload.tanggal, payload.unit, payload.shift);
+  status.textContent = '';
+  status.className = '';
+
+  if (!cek.ok) {
+    status.textContent = '❌ Gagal cek shift: ' + (cek.error || 'unknown');
+    status.className = 'err';
+    return;
+  }
+
+  // Jika tidak ada laporan sebelumnya SAMA SEKARLI -> boleh langsung (data kosong / pertama kali)
+  if (cek.noDataAtAll) {
+    showKonfirmasi(payload);
+    return;
+  }
+
+  // Jika shift sebelumnya tidak ditemukan -> minta password konfirmasi
+  if (!cek.found) {
+    showWarningPrevShift(payload, cek);
+    return;
+  }
+
+  // Shift sebelumnya ditemukan -> lanjut konfirmasi normal
   showKonfirmasi(payload);
 });
 
@@ -1003,6 +1255,145 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
+}
+
+/* ============================================================
+   BARU: TAB BAR (Tulis vs Laporan)
+   ============================================================ */
+let currentTab = 'tulis';
+
+document.getElementById('tabbar').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-tab]');
+  if (!btn) return;
+  switchTab(btn.dataset.tab);
+});
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('#tabbar button').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  document.getElementById('panelTulis').classList.toggle('hidden', tab !== 'tulis');
+  document.getElementById('panelLaporan').classList.toggle('active', tab === 'laporan');
+
+  const sticky = document.querySelector('.info-sticky');
+  if (sticky) sticky.style.display = (tab === 'tulis') ? '' : 'none';
+
+  if (tab === 'laporan') {
+    fillFilterSelects();
+    if (!document.getElementById('laporanResult').dataset.loaded) {
+      loadLaporan();
+    }
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================================
+   BARU: FILTER SELECTS
+   ============================================================ */
+function fillFilterSelects() {
+  const fill = (id, items) => {
+    const sel = document.getElementById(id);
+    while (sel.options.length > 1) sel.remove(1);
+    items.forEach(v => {
+      const o = document.createElement('option');
+      o.value = v; o.textContent = v;
+      sel.appendChild(o);
+    });
+  };
+  fill('fUnit', window.MASTER.unit || []);
+  fill('fLokasi', window.MASTER.lokasi || []);
+  fill('fKategori', Object.keys(window.MASTER.kategoriJenisMap || {}));
+  updateJenisFilter();
+}
+
+function updateJenisFilter() {
+  const kat = document.getElementById('fKategori').value;
+  const sel = document.getElementById('fJenis');
+  while (sel.options.length > 1) sel.remove(1);
+  const list = kat ? (window.MASTER.kategoriJenisMap[kat] || []) : [];
+  list.forEach(v => {
+    const o = document.createElement('option');
+    o.value = v; o.textContent = v;
+    sel.appendChild(o);
+  });
+}
+
+document.getElementById('fKategori').addEventListener('change', updateJenisFilter);
+
+/* ============================================================
+   BARU: LOAD & RENDER LAPORAN
+   ============================================================ */
+document.getElementById('btnTerapkanFilter').addEventListener('click', () => {
+  document.getElementById('laporanResult').dataset.loaded = '';
+  loadLaporan();
+});
+
+document.getElementById('btnResetFilter').addEventListener('click', () => {
+  ['fTanggalDari','fTanggalSampai','fUnit','fShift','fLokasi','fKategori','fJenis']
+    .forEach(id => document.getElementById(id).value = '');
+  updateJenisFilter();
+  document.getElementById('laporanResult').dataset.loaded = '';
+  loadLaporan();
+});
+
+async function loadLaporan() {
+  const result = document.getElementById('laporanResult');
+  result.innerHTML = '<div class="loading-state">Memuat laporan...</div>';
+
+  const params = new URLSearchParams({
+    action: 'getLaporan',
+    tanggalDari:   document.getElementById('fTanggalDari').value,
+    tanggalSampai: document.getElementById('fTanggalSampai').value,
+    unit:          document.getElementById('fUnit').value,
+    shift:         document.getElementById('fShift').value,
+    lokasi:        document.getElementById('fLokasi').value,
+    kategori:      document.getElementById('fKategori').value,
+    jenis:         document.getElementById('fJenis').value
+  });
+
+  try {
+    const res = await fetch(`${API_URL}?${params.toString()}`);
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    renderLaporan(data.data || []);
+    result.dataset.loaded = '1';
+  } catch (err) {
+    result.innerHTML = `<div class="empty-state">❌ ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function renderLaporan(list) {
+  const result = document.getElementById('laporanResult');
+  if (!list.length) {
+    result.innerHTML = '<div class="empty-state">Tidak ada laporan yang cocok dengan filter.</div>';
+    return;
+  }
+  result.innerHTML = `
+    <div style="font-size:.8rem;color:#666;margin:8px 2px">Menampilkan ${list.length} laporan</div>
+    ${list.map(l => `
+      <div class="laporan-card">
+        <div class="lc-head">
+          <div>
+            <div class="lc-title">${escapeHtml(l.unit || '-')} · ${escapeHtml(l.shift || '-')}</div>
+            <div class="lc-sub">📅 ${escapeHtml(l.tanggal || '-')} · 🚗 ${escapeHtml(l.driver || '-')}${l.codriver ? ' / ' + escapeHtml(l.codriver) : ''}</div>
+            <div class="lc-sub">🛣️ Km ${escapeHtml(String(l.kmAwal ?? '-'))} → ${escapeHtml(String(l.kmAkhir ?? '-'))}</div>
+          </div>
+          <div class="lc-badge">${l.jumlahUraian} uraian</div>
+        </div>
+        <div class="lc-uraian">
+          ${l.uraian.length ? l.uraian.map(u => `
+            <div class="lc-ur-item">
+              <b>${escapeHtml(u.jam || '-')}</b> · ${escapeHtml(u.lokasi || '-')} · STA ${escapeHtml(u.sta || '-')}<br>
+              <span class="lc-tag">${escapeHtml(u.kategori || '-')}</span>
+              ${String(u.jenis || '').split(',').filter(Boolean).map(j => `<span class="lc-tag">${escapeHtml(j.trim())}</span>`).join('')}
+              ${u.keterangan ? `<div style="margin-top:4px;color:#444">${escapeHtml(u.keterangan)}</div>` : ''}
+            </div>
+          `).join('') : '<div class="lc-empty">Tidak ada uraian yang cocok dengan filter.</div>'}
+        </div>
+      </div>
+    `).join('')}
+  `;
 }
 
 /* ============================================================
