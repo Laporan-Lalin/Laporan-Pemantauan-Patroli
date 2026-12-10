@@ -108,7 +108,6 @@
     background-repeat: no-repeat;
     padding-right: 24px;
   }
-  /* Select dengan placeholder kosong: tampilkan seolah kosong */
   .float-field select.is-placeholder {
     color: transparent;
   }
@@ -206,7 +205,7 @@
     margin: 0 0 4px; text-transform: uppercase; letter-spacing: .2px;
   }
 
-  /* Multi-box (lokasi filter) — 3 kolom ke samping */
+  /* Multi-box (lokasi filter) — 3 kolom */
   .multi-box {
     border: 1.4px solid #d0d5dd; border-radius: 8px;
     padding: 5px; background: #fafbfc;
@@ -458,7 +457,7 @@
   }
   .laporan-table {
     border-collapse: collapse; width: 100%;
-    font-size: .7rem; min-width: 820px;
+    font-size: .7rem; min-width: 560px;
   }
   .laporan-table thead th {
     background: linear-gradient(135deg, #1e3c72, #2a5298);
@@ -483,6 +482,25 @@
   }
   .laporan-table .cell-empty { color: #aaa; font-style: italic; }
   .laporan-table .lc-ket { color: #555; font-size: .68rem; }
+
+  /* BARU: kolom detail bisa disembunyikan */
+  .laporan-table.detail-hidden .col-detail { display: none; }
+
+  /* Toolbar di atas tabel */
+  .table-toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 6px; margin: 6px 2px;
+  }
+  .table-toolbar .info-count {
+    font-size: .76rem; color: #666;
+  }
+  .table-toolbar .btn-toggle-detail {
+    background: #e8eef7; color: #1e3c72; border: none;
+    border-radius: 7px; padding: 5px 10px;
+    font-size: .7rem; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
+  }
+  .table-toolbar .btn-toggle-detail:active { background: #d6e0f0; }
 
   .empty-state { text-align: center; padding: 26px 14px; color: #999; font-size: .8rem; }
   .loading-state { text-align: center; padding: 22px; color: #2a5298; font-size: .8rem; }
@@ -688,6 +706,7 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbzcml-Z0aywKjJOFL_8ApX8yMmT3Vnp3G3jzoUIu6VG9Qy8ENxHVB2wxRXxn8_e4Jmjmw/exec';
 const ADMIN_PASSWORD = 'admin123';
 const DRAFT_KEY = 'patroli_draft_v1';
+const DETAIL_VISIBLE_KEY = 'patroli_detail_visible';
 
 /* ============================================================
    STATE
@@ -696,6 +715,15 @@ window.MASTER = { unit: [], driver: [], lokasi: [], kategoriJenisMap: {} };
 let masterLoaded = false;
 let shiftCheckPassed = false;
 let adminAuthenticated = false;
+
+// Toggle detail kolom: null = auto (default tersembunyi kecuali filter kat/jenis aktif), true/false = manual
+let detailVisibleManual = null;
+
+try {
+  const saved = localStorage.getItem(DETAIL_VISIBLE_KEY);
+  if (saved === '1') detailVisibleManual = true;
+  else if (saved === '0') detailVisibleManual = false;
+} catch {}
 
 /* ============================================================
    HELPER: FLOATING LABEL SYNC
@@ -2016,6 +2044,46 @@ function setDefaultFilterDates() {
 }
 
 /* ============================================================
+   CEK APAKAH FILTER KATEGORI/JENIS AKTIF (bukan "Semua")
+   ============================================================ */
+function isKategoriOrJenisFilterActive() {
+  const kat = document.getElementById('fKategori').value;
+  const jenis = document.getElementById('fJenis').value;
+  return !!(kat || jenis);
+}
+
+/* ============================================================
+   TENTUKAN KOLOM DETAIL HARUS TAMPIL ATAU TIDAK
+   ============================================================ */
+function resolveDetailVisible() {
+  if (isKategoriOrJenisFilterActive()) return true;
+  if (detailVisibleManual === true) return true;
+  if (detailVisibleManual === false) return false;
+  return false; // default: tersembunyi
+}
+
+/* Toggle manual tombol Tampilkan/Sembunyikan Detail */
+function toggleDetailManual() {
+  // Jika filter kat/jenis aktif, tombol berfungsi menyembunyikan secara manual
+  const current = resolveDetailVisible();
+  detailVisibleManual = !current;
+  try {
+    localStorage.setItem(DETAIL_VISIBLE_KEY, detailVisibleManual ? '1' : '0');
+  } catch {}
+  updateDetailColumnState();
+}
+
+function updateDetailColumnState() {
+  const table = document.querySelector('.laporan-table');
+  const btn = document.getElementById('btnToggleDetail');
+  if (!table || !btn) return;
+
+  const visible = resolveDetailVisible();
+  table.classList.toggle('detail-hidden', !visible);
+  btn.textContent = visible ? 'Sembunyikan Detail' : 'Tampilkan Detail';
+}
+
+/* ============================================================
    LOAD & RENDER LAPORAN (TABEL)
    ============================================================ */
 document.getElementById('btnTerapkanFilter').addEventListener('click', () => {
@@ -2043,6 +2111,11 @@ document.getElementById('btnResetFilter').addEventListener('click', () => {
   updateJenisFilter();
   setDefaultFilterDates();
   syncFloatFields();
+
+  // Reset manual detail toggle ke default
+  detailVisibleManual = null;
+  try { localStorage.removeItem(DETAIL_VISIBLE_KEY); } catch {}
+
   document.getElementById('laporanResult').dataset.loaded = '';
   loadLaporan();
 });
@@ -2120,17 +2193,22 @@ function renderLaporanTabel(list) {
         <td>${escapeHtml(l.driver || '-')}${l.codriver ? '<br><small style="color:#888">Co: ' + escapeHtml(l.codriver) + '</small>' : ''}</td>
         <td class="cell-mono">${formatKmRange(l.kmAwal, l.kmAkhir)}</td>
         <td style="text-align:center"><b>${l.jumlahUraian}</b></td>
-        <td style="min-width:260px;max-width:340px">${uraianHtml}</td>
+        <td class="col-detail" style="min-width:260px;max-width:340px">${uraianHtml}</td>
       </tr>
     `;
   }).join('');
 
+  const detailVisible = resolveDetailVisible();
+
   result.innerHTML = `
-    <div style="font-size:.76rem;color:#666;margin:6px 2px">
-      Menampilkan <b>${list.length}</b> laporan
+    <div class="table-toolbar">
+      <div class="info-count">Menampilkan <b>${list.length}</b> laporan</div>
+      <button type="button" class="btn-toggle-detail" id="btnToggleDetail">
+        ${detailVisible ? 'Sembunyikan Detail' : 'Tampilkan Detail'}
+      </button>
     </div>
     <div class="table-wrap">
-      <table class="laporan-table">
+      <table class="laporan-table ${detailVisible ? '' : 'detail-hidden'}">
         <thead>
           <tr>
             <th>No</th>
@@ -2140,7 +2218,7 @@ function renderLaporanTabel(list) {
             <th>Driver</th>
             <th>Km</th>
             <th>Uraian</th>
-            <th>Detail Uraian Pemantauan</th>
+            <th class="col-detail">Detail Uraian Pemantauan</th>
           </tr>
         </thead>
         <tbody>
@@ -2149,6 +2227,9 @@ function renderLaporanTabel(list) {
       </table>
     </div>
   `;
+
+  document.getElementById('btnToggleDetail').onclick = toggleDetailManual;
+  updateDetailColumnState();
 }
 
 /* ============================================================
