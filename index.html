@@ -47,7 +47,7 @@
     margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.07);
   }
   .card h2 {
-    font-size: .88rem; color: #1e3c72; margin-bottom: 8px;
+    font-size: .88rem; color: #1e3c72; margin-bottom: 10px;
     border-left: 3px solid #2a5298; padding-left: 7px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
@@ -59,27 +59,91 @@
   }
   .card h2 .h2-toggle:active { background: #d6e0f0; }
 
-  .grid { display: grid; gap: 8px; margin-bottom: 8px; }
+  /* ============================================================
+     FLOATING LABEL FIELD
+     ============================================================ */
+  .grid { display: grid; gap: 10px; margin-bottom: 10px; }
   .g3 { grid-template-columns: 1fr 1fr 1fr; }
   .g2 { grid-template-columns: 1fr 1fr; }
   @media (max-width: 360px) { .g3 { grid-template-columns: 1fr 1fr; } }
 
-  .field { display: flex; flex-direction: column; }
-  .field > span {
-    font-size: .7rem; font-weight: 700; color: #555;
-    margin-bottom: 3px; text-transform: uppercase; letter-spacing: .2px;
+  .float-field {
+    position: relative;
+    display: block;
   }
-  .field input, .field select, .field textarea {
-    width: 100%; padding: 8px 9px;
-    border: 1.4px solid #d0d5dd; border-radius: 8px;
-    font-size: .85rem; font-family: inherit;
-    background: #fafbfc; color: #1a1a1a;
+  .float-field input,
+  .float-field select,
+  .float-field textarea {
+    width: 100%;
+    padding: 16px 10px 6px 10px;
+    border: 1.4px solid #d0d5dd;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-family: inherit;
+    background: #fafbfc;
+    color: #1a1a1a;
+    line-height: 1.3;
+    min-height: 44px;
+    appearance: none;
+    -webkit-appearance: none;
   }
-  .field input:focus, .field select:focus, .field textarea:focus {
-    outline: none; border-color: #2a5298; background: #fff;
+  .float-field textarea {
+    min-height: 62px;
+    resize: vertical;
+    padding-top: 18px;
   }
-  .field textarea { resize: vertical; min-height: 48px; }
+  .float-field select {
+    background-image:
+      linear-gradient(45deg, transparent 50%, #888 50%),
+      linear-gradient(135deg, #888 50%, transparent 50%);
+    background-position:
+      calc(100% - 16px) calc(1em + 2px),
+      calc(100% - 11px) calc(1em + 2px);
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 28px;
+  }
+  .float-field input:focus,
+  .float-field select:focus,
+  .float-field textarea:focus {
+    outline: none;
+    border-color: #2a5298;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(42,82,152,.12);
+  }
+  .float-field label {
+    position: absolute;
+    left: 10px;
+    top: 12px;
+    font-size: .85rem;
+    color: #888;
+    pointer-events: none;
+    transition: all .15s ease;
+    background: transparent;
+    padding: 0 2px;
+    font-weight: 500;
+  }
+  /* Label naik ketika fokus atau sudah berisi */
+  .float-field input:focus + label,
+  .float-field input:not(:placeholder-shown) + label,
+  .float-field select:focus + label,
+  .float-field select:not([data-empty="true"]) + label,
+  .float-field textarea:focus + label,
+  .float-field textarea:not(:placeholder-shown) + label {
+    top: 3px;
+    font-size: .68rem;
+    color: #2a5298;
+    font-weight: 700;
+    letter-spacing: .2px;
+    text-transform: uppercase;
+  }
+  .float-field input:focus + label,
+  .float-field textarea:focus + label,
+  .float-field select:focus + label {
+    color: #1e3c72;
+  }
 
+  /* Uraian item */
   .uraian-item {
     border: 1px dashed #c5cbd6; border-radius: 10px;
     padding: 10px; margin-bottom: 10px;
@@ -95,6 +159,7 @@
   }
   .uraian-item .btn-hapus:active { transform: scale(.92); }
 
+  /* Jenis checkbox box */
   .jenis-box {
     border: 1.4px solid #d0d5dd; border-radius: 8px;
     padding: 6px; background: #fafbfc;
@@ -116,7 +181,44 @@
   .jenis-box .empty-msg {
     font-size: .75rem; color: #999; font-style: italic; padding: 4px;
   }
+  .jenis-label {
+    font-size: .7rem; font-weight: 700; color: #555;
+    margin: 0 0 4px; text-transform: uppercase; letter-spacing: .2px;
+  }
 
+  /* Multi-box (lokasi filter) */
+  .multi-box {
+    border: 1.4px solid #d0d5dd; border-radius: 8px;
+    padding: 6px; background: #fafbfc;
+    max-height: 140px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 4px;
+    font-size: .82rem;
+  }
+  .multi-box label {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 6px; border-radius: 6px;
+    cursor: pointer; font-weight: 500; color: #333;
+    margin: 0;
+  }
+  .multi-box label:hover { background: #eef3fb; }
+  .multi-box input[type="checkbox"] {
+    width: 16px; height: 16px; margin: 0;
+    flex-shrink: 0; accent-color: #2a5298;
+  }
+  .multi-box .empty-msg {
+    font-size: .75rem; color: #999; font-style: italic; padding: 4px;
+  }
+  .multi-actions {
+    display: flex; gap: 6px; margin-top: 4px;
+  }
+  .mini-btn {
+    background: #e8eef7; color: #1e3c72; border: none;
+    border-radius: 6px; padding: 4px 8px;
+    font-size: .72rem; font-weight: 700; cursor: pointer;
+  }
+  .mini-btn:active { background: #d6e0f0; }
+
+  /* Tombol */
   .btn-primary, .btn-secondary {
     width: 100%; padding: 11px; border: none;
     border-radius: 10px; font-size: .92rem; font-weight: 700;
@@ -142,6 +244,7 @@
   #statusMsg.err { color: #d33; }
   #statusMsg.loading { color: #2a5298; }
 
+  /* Modal */
   .modal-bg {
     position: fixed; inset: 0; background: rgba(0,0,0,.55);
     display: none; align-items: center; justify-content: center;
@@ -174,6 +277,7 @@
     padding: 11px; font-weight: 700; font-size: .9rem; cursor: pointer;
   }
 
+  /* Admin */
   .admin-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
   .admin-tabs button {
     flex: 1; min-width: 70px; padding: 7px 6px;
@@ -215,7 +319,6 @@
     font-style: italic; line-height: 1.4;
   }
 
-  /* Panel password di admin */
   .pass-panel {
     background: #f5f8ff; border: 1px solid #cfdbf0;
     border-radius: 10px; padding: 10px; margin-bottom: 10px;
@@ -247,6 +350,7 @@
   .pass-loading { color: #2a5298; font-style: italic; }
   .pass-error { color: #d33; }
 
+  /* Toast */
   .toast {
     position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
     background: #333; color: #fff; padding: 9px 16px;
@@ -264,7 +368,7 @@
   }
   .konfirmasi-box b { color: #1e3c72; }
 
-  /* FLOATING NOTCH TAB BAR */
+  /* Tab bar */
   .tabbar-notch {
     position: fixed;
     bottom: 0; left: 50%; transform: translateX(-50%);
@@ -302,8 +406,7 @@
   .panel-tulis { padding-bottom: 100px; }
   .panel-tulis.hidden { display: none; }
 
-  .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .filter-grid .field { margin: 0; }
+  .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .filter-actions { display: flex; gap: 8px; margin-top: 10px; }
   .filter-actions button { flex: 1; }
   .btn-filter {
@@ -402,42 +505,48 @@
       </h2>
       <div class="card-body" id="infoUmumBody">
         <div class="grid g3">
-          <div class="field">
-            <span>Tanggal</span>
-            <input type="date" id="tanggal">
+          <div class="float-field">
+            <input type="date" id="tanggal" placeholder=" ">
+            <label for="tanggal">Tanggal</label>
           </div>
-          <div class="field">
-            <span>Unit</span>
-            <select id="unit"><option value="">--</option></select>
+          <div class="float-field">
+            <select id="unit" data-empty="true">
+              <option value="" disabled selected hidden></option>
+            </select>
+            <label for="unit">Unit</label>
           </div>
-          <div class="field">
-            <span>Shift</span>
-            <select id="shift">
-              <option value="">--</option>
+          <div class="float-field">
+            <select id="shift" data-empty="true">
+              <option value="" disabled selected hidden></option>
               <option>Shift 1</option>
               <option>Shift 2</option>
               <option>Shift 3</option>
             </select>
+            <label for="shift">Shift</label>
           </div>
         </div>
         <div class="grid g2">
-          <div class="field">
-            <span>Driver</span>
-            <select id="driver"><option value="">--</option></select>
+          <div class="float-field">
+            <select id="driver" data-empty="true">
+              <option value="" disabled selected hidden></option>
+            </select>
+            <label for="driver">Driver</label>
           </div>
-          <div class="field">
-            <span>Co-Driver <em style="font-weight:400;text-transform:none;color:#999">(opsional)</em></span>
-            <select id="codriver"><option value="">-- Tidak ada --</option></select>
+          <div class="float-field">
+            <select id="codriver" data-empty="true">
+              <option value="" selected>Tidak ada</option>
+            </select>
+            <label for="codriver">Co-Driver (opsional)</label>
           </div>
         </div>
         <div class="grid g2" style="margin-bottom:0">
-          <div class="field">
-            <span>Km. Awal</span>
-            <input type="number" id="kmAwal" step="0.1" inputmode="decimal">
+          <div class="float-field">
+            <input type="number" id="kmAwal" step="0.1" inputmode="decimal" placeholder=" ">
+            <label for="kmAwal">Km. Awal</label>
           </div>
-          <div class="field">
-            <span>Km. Akhir</span>
-            <input type="number" id="kmAkhir" step="0.1" inputmode="decimal">
+          <div class="float-field">
+            <input type="number" id="kmAkhir" step="0.1" inputmode="decimal" placeholder=" ">
+            <label for="kmAkhir">Km. Akhir</label>
           </div>
         </div>
 
@@ -471,40 +580,54 @@
     </h2>
     <div class="filter-body" id="filterBody">
       <div class="filter-grid">
-        <div class="field">
-          <span>Tanggal Dari</span>
-          <input type="date" id="fTanggalDari">
+        <div class="float-field">
+          <input type="date" id="fTanggalDari" placeholder=" ">
+          <label for="fTanggalDari">Tanggal Dari</label>
         </div>
-        <div class="field">
-          <span>Tanggal Sampai</span>
-          <input type="date" id="fTanggalSampai">
+        <div class="float-field">
+          <input type="date" id="fTanggalSampai" placeholder=" ">
+          <label for="fTanggalSampai">Tanggal Sampai</label>
         </div>
-        <div class="field">
-          <span>Unit</span>
-          <select id="fUnit"><option value="">Semua</option></select>
+        <div class="float-field">
+          <select id="fUnit" data-empty="true">
+            <option value="" selected>Semua</option>
+          </select>
+          <label for="fUnit">Unit</label>
         </div>
-        <div class="field">
-          <span>Shift</span>
-          <select id="fShift">
-            <option value="">Semua</option>
+        <div class="float-field">
+          <select id="fShift" data-empty="true">
+            <option value="" selected>Semua</option>
             <option>Shift 1</option>
             <option>Shift 2</option>
             <option>Shift 3</option>
           </select>
+          <label for="fShift">Shift</label>
         </div>
-        <div class="field">
-          <span>Lokasi</span>
-          <select id="fLokasi"><option value="">Semua</option></select>
+        <div class="float-field">
+          <select id="fKategori" data-empty="true">
+            <option value="" selected>Semua</option>
+          </select>
+          <label for="fKategori">Kategori</label>
         </div>
-        <div class="field">
-          <span>Kategori</span>
-          <select id="fKategori"><option value="">Semua</option></select>
-        </div>
-        <div class="field">
-          <span>Jenis</span>
-          <select id="fJenis"><option value="">Semua</option></select>
+        <div class="float-field">
+          <select id="fJenis" data-empty="true">
+            <option value="" selected>Semua</option>
+          </select>
+          <label for="fJenis">Jenis</label>
         </div>
       </div>
+
+      <div style="margin-top:10px">
+        <div class="jenis-label">Lokasi (bisa pilih beberapa)</div>
+        <div id="fLokasiBox" class="multi-box">
+          <div class="empty-msg">Memuat...</div>
+        </div>
+        <div class="multi-actions">
+          <button type="button" id="btnLokasiSemua" class="mini-btn">Pilih Semua</button>
+          <button type="button" id="btnLokasiKosong" class="mini-btn">Kosongkan</button>
+        </div>
+      </div>
+
       <div class="filter-actions">
         <button class="btn-reset-filter" id="btnResetFilter">Reset</button>
         <button class="btn-filter" id="btnTerapkanFilter">Terapkan Filter</button>
@@ -544,9 +667,6 @@ const DRAFT_KEY = 'patroli_draft_v1';
 window.MASTER = { unit: [], driver: [], lokasi: [], kategoriJenisMap: {} };
 let masterLoaded = false;
 let shiftCheckPassed = false;
-
-/* Admin auth: in-memory saja — hilang saat modal admin ditutup
-   sehingga setiap buka Admin harus memasukkan password lagi. */
 let adminAuthenticated = false;
 
 /* ============================================================
@@ -565,7 +685,6 @@ function openModal(html) {
 }
 function closeModal() {
   document.getElementById('modalBg').classList.remove('show');
-  // Reset auth admin setiap kali modal ditutup
   adminAuthenticated = false;
 }
 document.getElementById('modalBg').addEventListener('click', e => {
@@ -631,11 +750,16 @@ function fillSelect(id, items, withEmpty = false) {
   const sel = document.getElementById(id);
   if (!sel) return;
   while (sel.options.length > 1) sel.remove(1);
+  if (!withEmpty && sel.options.length === 1 && !sel.options[0].disabled) {
+    // Untuk select dengan opsi placeholder (data-empty), pastikan tetap ada placeholder
+  }
   items.forEach(v => {
     const opt = document.createElement('option');
     opt.value = v; opt.textContent = v;
     sel.appendChild(opt);
   });
+  // Set data-empty agar floating label naik kalau ada nilai terpilih
+  sel.dataset.empty = sel.value ? 'false' : 'true';
 }
 
 function fillKategoriSelect(sel) {
@@ -645,6 +769,7 @@ function fillKategoriSelect(sel) {
     opt.value = k; opt.textContent = k;
     sel.appendChild(opt);
   });
+  sel.dataset.empty = sel.value ? 'false' : 'true';
 }
 
 function fillLokasiSelect(sel) {
@@ -654,6 +779,7 @@ function fillLokasiSelect(sel) {
     opt.value = v; opt.textContent = v;
     sel.appendChild(opt);
   });
+  sel.dataset.empty = sel.value ? 'false' : 'true';
 }
 
 /* ============================================================
@@ -665,34 +791,38 @@ function uraianTemplate() {
   wrap.innerHTML = `
     <button type="button" class="btn-hapus" title="Hapus">×</button>
     <div class="grid g3">
-      <div class="field">
-        <span>Jam</span>
-        <input type="time" class="u-jam">
+      <div class="float-field">
+        <input type="time" class="u-jam" placeholder=" ">
+        <label>Jam</label>
       </div>
-      <div class="field">
-        <span>Lokasi</span>
-        <select class="u-lokasi"><option value="">-- Pilih --</option></select>
+      <div class="float-field">
+        <select class="u-lokasi" data-empty="true">
+          <option value="" disabled selected hidden></option>
+        </select>
+        <label>Lokasi</label>
       </div>
-      <div class="field">
-        <span>STA</span>
-        <input type="text" class="u-sta" placeholder="Input STA">
+      <div class="float-field">
+        <input type="text" class="u-sta" placeholder=" ">
+        <label>STA</label>
       </div>
     </div>
     <div class="grid g2">
-      <div class="field">
-        <span>Kategori</span>
-        <select class="u-kategori"><option value="">-- Pilih --</option></select>
+      <div class="float-field">
+        <select class="u-kategori" data-empty="true">
+          <option value="" disabled selected hidden></option>
+        </select>
+        <label>Kategori</label>
       </div>
-      <div class="field">
-        <span>Jenis (bisa lebih dari 1)</span>
+      <div>
+        <div class="jenis-label">Jenis (bisa lebih dari 1)</div>
         <div class="jenis-box" data-role="jenis-box">
           <div class="empty-msg">Pilih kategori dulu</div>
         </div>
       </div>
     </div>
-    <div class="field">
-      <span>Keterangan (opsional)</span>
-      <textarea class="u-keterangan" placeholder="Catatan tambahan..."></textarea>
+    <div class="float-field">
+      <textarea class="u-keterangan" placeholder=" "></textarea>
+      <label>Keterangan (opsional)</label>
     </div>
   `;
 
@@ -704,6 +834,7 @@ function uraianTemplate() {
   fillLokasiSelect(lokasiSel);
 
   kategoriSel.addEventListener('change', () => {
+    kategoriSel.dataset.empty = kategoriSel.value ? 'false' : 'true';
     renderJenisCheckbox(jenisBox, kategoriSel.value);
     saveDraft();
   });
@@ -718,9 +849,21 @@ function uraianTemplate() {
     autoHideInfoUmum();
   };
 
+  // Update data-empty setiap ada perubahan supaya floating label benar
   wrap.querySelectorAll('input,select,textarea').forEach(el => {
-    el.addEventListener('change', saveDraft);
-    el.addEventListener('input', saveDraft);
+    const update = () => {
+      if (el.tagName === 'SELECT') {
+        el.dataset.empty = el.value ? 'false' : 'true';
+      }
+      saveDraft();
+    };
+    el.addEventListener('change', update);
+    el.addEventListener('input', () => {
+      if (el.tagName === 'SELECT') {
+        el.dataset.empty = el.value ? 'false' : 'true';
+      }
+      saveDraft();
+    });
   });
 
   return wrap;
@@ -837,6 +980,11 @@ function restoreDraft() {
   if (info.kmAwal)   document.getElementById('kmAwal').value = info.kmAwal;
   if (info.kmAkhir)  document.getElementById('kmAkhir').value = info.kmAkhir;
 
+  ['unit','shift','driver','codriver'].forEach(id => {
+    const el = document.getElementById(id);
+    el.dataset.empty = el.value ? 'false' : 'true';
+  });
+
   const container = document.getElementById('uraianContainer');
   container.innerHTML = '';
   const arr = (d.uraian && d.uraian.length) ? d.uraian : [{}];
@@ -863,6 +1011,10 @@ function restoreDraft() {
         if (cb) cb.checked = true;
       });
     }
+    // update data-empty setelah restore
+    node.querySelectorAll('select').forEach(s => {
+      s.dataset.empty = s.value ? 'false' : 'true';
+    });
     container.appendChild(node);
   });
 
@@ -880,8 +1032,14 @@ function clearDraft() {
 
 ['tanggal','unit','shift','driver','codriver','kmAwal','kmAkhir'].forEach(id => {
   const el = document.getElementById(id);
-  el.addEventListener('change', saveDraft);
-  el.addEventListener('input', saveDraft);
+  const update = () => {
+    if (el.tagName === 'SELECT') {
+      el.dataset.empty = el.value ? 'false' : 'true';
+    }
+    saveDraft();
+  };
+  el.addEventListener('change', update);
+  el.addEventListener('input', update);
 });
 window.addEventListener('beforeunload', saveDraft);
 
@@ -915,9 +1073,9 @@ async function verifyPrevShiftPassword(password) {
 }
 
 function getPrevShiftInfo(shift) {
-  if (shift === 'Shift 1') return { label: 'Shift 3 (hari sebelumnya)', prevShift: 'Shift 3', dayOffset: -1 };
-  if (shift === 'Shift 2') return { label: 'Shift 1 (hari ini)', prevShift: 'Shift 1', dayOffset: 0 };
-  if (shift === 'Shift 3') return { label: 'Shift 2 (hari ini)', prevShift: 'Shift 2', dayOffset: 0 };
+  if (shift === 'Shift 1') return { label: 'Shift 3 (hari sebelumnya)', prevShift: 'Shift 3' };
+  if (shift === 'Shift 2') return { label: 'Shift 1 (hari ini)', prevShift: 'Shift 1' };
+  if (shift === 'Shift 3') return { label: 'Shift 2 (hari ini)', prevShift: 'Shift 2' };
   return null;
 }
 
@@ -984,8 +1142,10 @@ document.getElementById('btnCekShift').addEventListener('click', async () => {
       <p>Jika Anda yakin ingin tetap melanjutkan laporan <b>${escapeHtml(shift)}</b>,
          masukkan password peringatan shift hari ini
          (Hubungi admin untuk mendapatkan → 🔑 Password):</p>
-      <input type="password" id="prevShiftPass" placeholder="Password peringatan shift"
-             style="width:100%;padding:10px;border:1.4px solid #d0d5dd;border-radius:8px;font-size:.95rem">
+      <div class="float-field" style="margin-bottom:8px">
+        <input type="password" id="prevShiftPass" placeholder=" ">
+        <label for="prevShiftPass">Password peringatan shift</label>
+      </div>
       <p id="prevShiftErr" style="color:#d33;font-size:.8rem;margin-top:6px;display:none">Password salah</p>
       <div class="modal-actions">
         <button class="btn-cancel" onclick="closeModal()">Batal</button>
@@ -1031,7 +1191,7 @@ document.getElementById('btnCekShift').addEventListener('click', async () => {
 });
 
 /* ============================================================
-   KONFIRMASI (RINGKAS)
+   KONFIRMASI
    ============================================================ */
 function showKonfirmasi(payload) {
   openModal(`
@@ -1154,6 +1314,10 @@ async function doSubmit(payload) {
     document.getElementById('formLaporan').reset();
     document.getElementById('uraianContainer').innerHTML = '';
     document.getElementById('uraianContainer').appendChild(uraianTemplate());
+    ['unit','shift','driver','codriver'].forEach(id => {
+      const el = document.getElementById(id);
+      el.dataset.empty = el.value ? 'false' : 'true';
+    });
     openUraianSection(false);
     setShiftBanner('', '');
     autoHideInfoUmum();
@@ -1174,7 +1338,10 @@ document.getElementById('btnAdmin').addEventListener('click', () => {
   openModal(`
     <h3>🔒 Akses Admin</h3>
     <p>Masukkan password untuk mengelola master data.</p>
-    <input type="password" id="adminPass" placeholder="Password" style="width:100%;padding:10px;border:1.4px solid #d0d5dd;border-radius:8px;font-size:.95rem">
+    <div class="float-field" style="margin-bottom:8px">
+      <input type="password" id="adminPass" placeholder=" ">
+      <label for="adminPass">Password</label>
+    </div>
     <p id="adminPassErr" style="color:#d33;font-size:.8rem;margin-top:6px;display:none">Password salah</p>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal()">Batal</button>
@@ -1201,7 +1368,7 @@ document.getElementById('btnAdmin').addEventListener('click', () => {
 let adminTab = 'unit';
 
 function openAdminPanel() {
-  adminTab = 'unit'; // reset setiap buka panel
+  adminTab = 'unit';
   openModal(`
     <h3>⚙️ Admin Panel — Master Data</h3>
     <div class="admin-tabs" id="adminTabsBar">
@@ -1233,7 +1400,6 @@ function renderAdminBody() {
   const body = document.getElementById('adminBody');
   if (!body) return;
 
-  // --- Password ---
   if (adminTab === 'password') {
     body.innerHTML = `
       <div class="admin-note" style="margin-bottom:8px">
@@ -1264,21 +1430,18 @@ function renderAdminBody() {
     return;
   }
 
-  // --- Kategori ---
   if (adminTab === 'kategori') {
     body.innerHTML = renderKategoriAdmin();
     bindKategoriAdmin();
     return;
   }
 
-  // --- Jenis ---
   if (adminTab === 'jenis') {
     body.innerHTML = renderJenisAdmin();
     bindJenisAdmin();
     return;
   }
 
-  // --- Unit / Personel / Lokasi ---
   const list = window.MASTER[adminTab] || [];
   const labelMap = { unit:'Unit', driver:'Personel', lokasi:'Lokasi' };
   body.innerHTML = `
@@ -1503,19 +1666,14 @@ async function loadAdminPassword() {
     bindToggle('passTomorrow', 'btnShowPass2', out.tomorrow);
     bindToggle('passYesterday', 'btnShowPass3', out.yesterday);
 
-    if (info) {
-      info.innerHTML = `Tanggal server: <b>${escapeHtml(out.dateKey)}</b>`;
-    }
-
+    if (info) info.innerHTML = `Tanggal server: <b>${escapeHtml(out.dateKey)}</b>`;
     const refresh = document.getElementById('btnRefreshPass');
     if (refresh) refresh.onclick = () => loadAdminPassword();
   } catch (err) {
     setText('passToday', '—', 'pass-error');
     setText('passTomorrow', '—', 'pass-error');
     setText('passYesterday', '—', 'pass-error');
-    if (info) {
-      info.innerHTML = '❌ Gagal memuat password: ' + escapeHtml(err.message);
-    }
+    if (info) info.innerHTML = '❌ Gagal memuat password: ' + escapeHtml(err.message);
     const refresh = document.getElementById('btnRefreshPass');
     if (refresh) refresh.onclick = () => loadAdminPassword();
   }
@@ -1639,6 +1797,7 @@ function switchTab(tab) {
    ============================================================ */
 function fillFilterSelects() {
   if (!masterLoaded) return;
+
   const fill = (id, items) => {
     const sel = document.getElementById(id);
     if (!sel) return;
@@ -1650,11 +1809,48 @@ function fillFilterSelects() {
       sel.appendChild(o);
     });
     if (cur && items.includes(cur)) sel.value = cur;
+    sel.dataset.empty = sel.value ? 'false' : 'true';
   };
   fill('fUnit', window.MASTER.unit || []);
-  fill('fLokasi', window.MASTER.lokasi || []);
   fill('fKategori', Object.keys(window.MASTER.kategoriJenisMap || {}));
   updateJenisFilter();
+
+  fillLokasiFilterBox();
+}
+
+function fillLokasiFilterBox() {
+  const box = document.getElementById('fLokasiBox');
+  if (!box) return;
+
+  const checkedSet = new Set(
+    [...box.querySelectorAll('input[type="checkbox"]:checked')].map(cb => cb.value)
+  );
+
+  const items = window.MASTER.lokasi || [];
+  if (!items.length) {
+    box.innerHTML = '<div class="empty-msg">Belum ada data lokasi</div>';
+    return;
+  }
+
+  box.innerHTML = '';
+  items.forEach(v => {
+    const lbl = document.createElement('label');
+    const cb  = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.value = v;
+    if (checkedSet.has(v)) cb.checked = true;
+    cb.addEventListener('change', () => {
+      document.getElementById('laporanResult').dataset.loaded = '';
+    });
+    lbl.appendChild(cb);
+    lbl.appendChild(document.createTextNode(v));
+    box.appendChild(lbl);
+  });
+}
+
+function getSelectedLokasi() {
+  return [...document.querySelectorAll('#fLokasiBox input[type="checkbox"]:checked')]
+    .map(cb => cb.value);
 }
 
 function updateJenisFilter() {
@@ -1669,9 +1865,20 @@ function updateJenisFilter() {
     sel.appendChild(o);
   });
   if (cur && list.includes(cur)) sel.value = cur;
+  sel.dataset.empty = sel.value ? 'false' : 'true';
 }
 
 document.getElementById('fKategori').addEventListener('change', updateJenisFilter);
+
+/* Pilih semua / kosongkan lokasi */
+document.getElementById('btnLokasiSemua').addEventListener('click', () => {
+  document.querySelectorAll('#fLokasiBox input[type="checkbox"]').forEach(cb => cb.checked = true);
+  document.getElementById('laporanResult').dataset.loaded = '';
+});
+document.getElementById('btnLokasiKosong').addEventListener('click', () => {
+  document.querySelectorAll('#fLokasiBox input[type="checkbox"]').forEach(cb => cb.checked = false);
+  document.getElementById('laporanResult').dataset.loaded = '';
+});
 
 /* ============================================================
    LOAD & RENDER LAPORAN (TABEL)
@@ -1682,8 +1889,14 @@ document.getElementById('btnTerapkanFilter').addEventListener('click', () => {
 });
 
 document.getElementById('btnResetFilter').addEventListener('click', () => {
-  ['fTanggalDari','fTanggalSampai','fUnit','fShift','fLokasi','fKategori','fJenis']
-    .forEach(id => document.getElementById(id).value = '');
+  ['fTanggalDari','fTanggalSampai','fUnit','fShift','fKategori','fJenis']
+    .forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      if (el.tagName === 'SELECT') el.dataset.empty = 'true';
+    });
+  document.querySelectorAll('#fLokasiBox input[type="checkbox"]')
+    .forEach(cb => cb.checked = false);
   updateJenisFilter();
   document.getElementById('laporanResult').dataset.loaded = '';
   loadLaporan();
@@ -1693,13 +1906,15 @@ async function loadLaporan() {
   const result = document.getElementById('laporanResult');
   result.innerHTML = '<div class="loading-state">Memuat laporan...</div>';
 
+  const lokasiDipilih = getSelectedLokasi().join(',');
+
   const params = new URLSearchParams({
     action: 'getLaporan',
     tanggalDari:   document.getElementById('fTanggalDari').value,
     tanggalSampai: document.getElementById('fTanggalSampai').value,
     unit:          document.getElementById('fUnit').value,
     shift:         document.getElementById('fShift').value,
-    lokasi:        document.getElementById('fLokasi').value,
+    lokasi:        lokasiDipilih,
     kategori:      document.getElementById('fKategori').value,
     jenis:         document.getElementById('fJenis').value
   });
@@ -1714,7 +1929,8 @@ async function loadLaporan() {
     result.innerHTML = `<div class="empty-state">❌ ${escapeHtml(err.message)}</div>`;
   }
 }
- function formatKmRange(kmAwal, kmAkhir) {
+
+function formatKmRange(kmAwal, kmAkhir) {
   const a = (kmAwal === '' || kmAwal === null || kmAwal === undefined) ? NaN : Number(kmAwal);
   const b = (kmAkhir === '' || kmAkhir === null || kmAkhir === undefined) ? NaN : Number(kmAkhir);
   const fmt = n => Number.isFinite(n)
