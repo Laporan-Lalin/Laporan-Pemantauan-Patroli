@@ -108,6 +108,10 @@
     background-repeat: no-repeat;
     padding-right: 24px;
   }
+  /* Select dengan placeholder kosong: tampilkan seolah kosong */
+  .float-field select.is-placeholder {
+    color: transparent;
+  }
   .float-field input:focus,
   .float-field select:focus,
   .float-field textarea:focus {
@@ -202,19 +206,27 @@
     margin: 0 0 4px; text-transform: uppercase; letter-spacing: .2px;
   }
 
-  /* Multi-box */
+  /* Multi-box (lokasi filter) — 3 kolom ke samping */
   .multi-box {
     border: 1.4px solid #d0d5dd; border-radius: 8px;
     padding: 5px; background: #fafbfc;
-    max-height: 130px; overflow-y: auto;
-    display: flex; flex-direction: column; gap: 3px;
+    max-height: 180px; overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px 6px;
     font-size: .78rem;
   }
+  @media (max-width: 360px) {
+    .multi-box { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
   .multi-box label {
-    display: flex; align-items: center; gap: 6px;
-    padding: 4px 6px; border-radius: 6px;
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 5px; border-radius: 6px;
     cursor: pointer; font-weight: 500; color: #333;
-    margin: 0;
+    margin: 0; min-width: 0;
+  }
+  .multi-box label > span {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   }
   .multi-box label:hover { background: #eef3fb; }
   .multi-box input[type="checkbox"] {
@@ -223,6 +235,7 @@
   }
   .multi-box .empty-msg {
     font-size: .72rem; color: #999; font-style: italic; padding: 4px;
+    grid-column: 1 / -1;
   }
   .multi-actions { display: flex; gap: 6px; margin-top: 4px; }
   .mini-btn {
@@ -603,15 +616,14 @@
           <label for="fTanggalSampai">Tanggal Sampai</label>
         </div>
 
-        <!-- Select filter dengan default "Semua" — label otomatis naik -->
         <div class="float-field has-value">
-          <select id="fUnit" data-empty="false">
+          <select id="fUnit" data-empty="false" data-default-semua="true">
             <option value="" selected>Semua</option>
           </select>
           <label for="fUnit">Unit</label>
         </div>
         <div class="float-field has-value">
-          <select id="fShift" data-empty="false">
+          <select id="fShift" data-empty="false" data-default-semua="true">
             <option value="" selected>Semua</option>
             <option>Shift 1</option>
             <option>Shift 2</option>
@@ -620,13 +632,13 @@
           <label for="fShift">Shift</label>
         </div>
         <div class="float-field has-value">
-          <select id="fKategori" data-empty="false">
+          <select id="fKategori" data-empty="false" data-default-semua="true">
             <option value="" selected>Semua</option>
           </select>
           <label for="fKategori">Kategori</label>
         </div>
         <div class="float-field has-value">
-          <select id="fJenis" data-empty="false">
+          <select id="fJenis" data-empty="false" data-default-semua="true">
             <option value="" selected>Semua</option>
           </select>
           <label for="fJenis">Jenis</label>
@@ -694,13 +706,14 @@ function syncFloatFields(scope) {
     const ctrl = wrap.querySelector('input, select, textarea');
     if (!ctrl) return;
 
-    // Select "Semua" dengan value="" tetap dianggap berisi untuk tujuan label
     const isDefaultSemua = ctrl.tagName === 'SELECT' &&
       ctrl.dataset.defaultSemua === 'true';
+    const isPlaceholderSelect = ctrl.tagName === 'SELECT' &&
+      ctrl.classList.contains('is-placeholder');
 
     let has = false;
     if (ctrl.tagName === 'SELECT') {
-      has = !!ctrl.value || isDefaultSemua;
+      has = !!ctrl.value || (isDefaultSemua && !isPlaceholderSelect);
     } else {
       has = !!String(ctrl.value || '').trim();
     }
@@ -815,26 +828,48 @@ function fillSelect(id, items, withEmpty = false) {
 
 function fillKategoriSelect(sel) {
   const cur = sel.value;
-  while (sel.options.length > 1) sel.remove(1);
+  sel.innerHTML = '';
+  const ph = document.createElement('option');
+  ph.value = '';
+  ph.textContent = ' ';
+  ph.hidden = true;
+  ph.selected = true;
+  sel.appendChild(ph);
   Object.keys(window.MASTER.kategoriJenisMap).forEach(k => {
     const opt = document.createElement('option');
     opt.value = k; opt.textContent = k;
     sel.appendChild(opt);
   });
-  if (cur && window.MASTER.kategoriJenisMap[cur]) sel.value = cur;
+  if (cur && window.MASTER.kategoriJenisMap[cur]) {
+    sel.value = cur;
+  } else {
+    sel.value = '';
+  }
   sel.dataset.empty = sel.value ? 'false' : 'true';
+  sel.classList.toggle('is-placeholder', !sel.value);
 }
 
 function fillLokasiSelect(sel) {
   const cur = sel.value;
-  while (sel.options.length > 1) sel.remove(1);
+  sel.innerHTML = '';
+  const ph = document.createElement('option');
+  ph.value = '';
+  ph.textContent = ' ';
+  ph.hidden = true;
+  ph.selected = true;
+  sel.appendChild(ph);
   (window.MASTER.lokasi || []).forEach(v => {
     const opt = document.createElement('option');
     opt.value = v; opt.textContent = v;
     sel.appendChild(opt);
   });
-  if (cur && (window.MASTER.lokasi || []).includes(cur)) sel.value = cur;
+  if (cur && (window.MASTER.lokasi || []).includes(cur)) {
+    sel.value = cur;
+  } else {
+    sel.value = '';
+  }
   sel.dataset.empty = sel.value ? 'false' : 'true';
+  sel.classList.toggle('is-placeholder', !sel.value);
 }
 
 /* ============================================================
@@ -851,9 +886,7 @@ function uraianTemplate() {
         <label>Jam</label>
       </div>
       <div class="float-field">
-        <select class="u-lokasi" data-empty="true">
-          <option value="" selected>-- Pilih --</option>
-        </select>
+        <select class="u-lokasi" data-empty="true"></select>
         <label>Lokasi</label>
       </div>
       <div class="float-field">
@@ -863,9 +896,7 @@ function uraianTemplate() {
     </div>
     <div class="grid g2">
       <div class="float-field">
-        <select class="u-kategori" data-empty="true">
-          <option value="" selected>-- Pilih --</option>
-        </select>
+        <select class="u-kategori" data-empty="true"></select>
         <label>Kategori</label>
       </div>
       <div>
@@ -892,6 +923,7 @@ function uraianTemplate() {
 
   kategoriSel.addEventListener('change', () => {
     kategoriSel.dataset.empty = kategoriSel.value ? 'false' : 'true';
+    kategoriSel.classList.toggle('is-placeholder', !kategoriSel.value);
     renderJenisCheckbox(jenisBox, kategoriSel.value);
     syncFloatFields(wrap);
     saveDraft();
@@ -911,6 +943,7 @@ function uraianTemplate() {
     const update = () => {
       if (el.tagName === 'SELECT') {
         el.dataset.empty = el.value ? 'false' : 'true';
+        el.classList.toggle('is-placeholder', !el.value);
       }
       syncFloatFields(wrap);
       saveDraft();
@@ -1063,9 +1096,12 @@ function restoreDraft() {
         });
       }
     }
+
     node.querySelectorAll('select').forEach(s => {
       s.dataset.empty = s.value ? 'false' : 'true';
+      s.classList.toggle('is-placeholder', !s.value);
     });
+
     syncFloatFields(node);
     container.appendChild(node);
   });
@@ -1873,7 +1909,6 @@ function fillFilterSelects() {
       sel.appendChild(o);
     });
     if (cur && items.includes(cur)) sel.value = cur;
-    // Filter selects selalu punya default "Semua" → label naik
     sel.dataset.defaultSemua = 'true';
     sel.dataset.empty = 'false';
     const wrap = sel.closest('.float-field');
@@ -1882,6 +1917,15 @@ function fillFilterSelects() {
   fill('fUnit', window.MASTER.unit || []);
   fill('fKategori', Object.keys(window.MASTER.kategoriJenisMap || {}));
   updateJenisFilter();
+
+  // Pastikan fShift (statis) juga punya has-value
+  const fShift = document.getElementById('fShift');
+  if (fShift) {
+    fShift.dataset.defaultSemua = 'true';
+    fShift.dataset.empty = 'false';
+    const wrapS = fShift.closest('.float-field');
+    if (wrapS) wrapS.classList.add('has-value');
+  }
 
   fillLokasiFilterBox();
   syncFloatFields();
@@ -1911,8 +1955,10 @@ function fillLokasiFilterBox() {
     cb.addEventListener('change', () => {
       document.getElementById('laporanResult').dataset.loaded = '';
     });
+    const span = document.createElement('span');
+    span.textContent = v;
     lbl.appendChild(cb);
-    lbl.appendChild(document.createTextNode(v));
+    lbl.appendChild(span);
     box.appendChild(lbl);
   });
 }
@@ -1926,7 +1972,11 @@ function updateJenisFilter() {
   const kat = document.getElementById('fKategori').value;
   const sel = document.getElementById('fJenis');
   const cur = sel.value;
-  while (sel.options.length > 1) sel.remove(1);
+  sel.innerHTML = '';
+  const optSemua = document.createElement('option');
+  optSemua.value = '';
+  optSemua.textContent = 'Semua';
+  sel.appendChild(optSemua);
   const list = kat ? (window.MASTER.kategoriJenisMap[kat] || []) : [];
   list.forEach(v => {
     const o = document.createElement('option');
