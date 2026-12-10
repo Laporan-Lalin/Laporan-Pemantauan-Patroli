@@ -59,13 +59,25 @@
   }
   .card h2 .h2-toggle:active { background: #d6e0f0; }
 
-    /* ============================================================
-     FLOATING LABEL — OUTLINED (label di tengah garis atas kiri)
+  /* ============================================================
+     GRID LAYOUT (dikembalikan ke susunan semula)
+     ============================================================ */
+  .grid { display: grid; gap: 10px; margin-bottom: 10px; }
+  .g3 { grid-template-columns: 1fr 1fr 1fr; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g1 { grid-template-columns: 1fr; }
+  @media (max-width: 360px) {
+    .g3 { grid-template-columns: 1fr 1fr; }
+  }
+
+  /* ============================================================
+     FLOATING LABEL — OUTLINED
      ============================================================ */
   .float-field {
     position: relative;
     display: flex;
     flex-direction: column;
+    min-width: 0;
   }
   .float-field input,
   .float-field select,
@@ -108,7 +120,6 @@
     box-shadow: 0 0 0 3px rgba(42,82,152,.12);
   }
 
-  /* Label: default di tengah kotak (seperti placeholder) */
   .float-field label {
     position: absolute;
     left: 10px;
@@ -123,15 +134,16 @@
     font-weight: 500;
     line-height: 1;
     border-radius: 2px;
+    white-space: nowrap;
   }
 
-  /* Label naik ke garis atas kiri kotak saat fokus / terisi */
   .float-field input:focus + label,
   .float-field input:not(:placeholder-shown) + label,
   .float-field select:focus + label,
   .float-field select:not([data-empty="true"]) + label,
   .float-field textarea:focus + label,
-  .float-field textarea:not(:placeholder-shown) + label {
+  .float-field textarea:not(:placeholder-shown) + label,
+  .float-field.has-value > label {
     top: 0;
     transform: translateY(-50%);
     font-size: .7rem;
@@ -144,14 +156,8 @@
   }
   .float-field input:focus + label,
   .float-field textarea:focus + label,
-  .float-field select:focus + label {
-    color: #1e3c72;
-  }
-
-  /* Saat fokus, background label ikut jadi putih (karena input jadi putih) */
-  .float-field input:focus + label,
   .float-field select:focus + label,
-  .float-field textarea:focus + label {
+  .float-field.has-value > label {
     background: #fff;
   }
 
@@ -178,6 +184,7 @@
     max-height: 120px; overflow-y: auto;
     display: flex; flex-direction: column; gap: 4px;
     font-size: .82rem;
+    min-height: 46px;
   }
   .jenis-box label {
     display: flex; align-items: center; gap: 6px;
@@ -220,9 +227,7 @@
   .multi-box .empty-msg {
     font-size: .75rem; color: #999; font-style: italic; padding: 4px;
   }
-  .multi-actions {
-    display: flex; gap: 6px; margin-top: 4px;
-  }
+  .multi-actions { display: flex; gap: 6px; margin-top: 4px; }
   .mini-btn {
     background: #e8eef7; color: #1e3c72; border: none;
     border-radius: 6px; padding: 4px 8px;
@@ -516,6 +521,7 @@
         <button type="button" class="h2-toggle" id="btnToggleInfoUmum">Sembunyikan</button>
       </h2>
       <div class="card-body" id="infoUmumBody">
+        <!-- Baris 1: Tanggal - Unit - Shift -->
         <div class="grid g3">
           <div class="float-field">
             <input type="date" id="tanggal" placeholder=" ">
@@ -523,13 +529,13 @@
           </div>
           <div class="float-field">
             <select id="unit" data-empty="true">
-              <option value="" disabled selected hidden></option>
+              <option value="" selected>--</option>
             </select>
             <label for="unit">Unit</label>
           </div>
           <div class="float-field">
             <select id="shift" data-empty="true">
-              <option value="" disabled selected hidden></option>
+              <option value="" selected>--</option>
               <option>Shift 1</option>
               <option>Shift 2</option>
               <option>Shift 3</option>
@@ -537,10 +543,11 @@
             <label for="shift">Shift</label>
           </div>
         </div>
+        <!-- Baris 2: Driver - Co-Driver -->
         <div class="grid g2">
           <div class="float-field">
             <select id="driver" data-empty="true">
-              <option value="" disabled selected hidden></option>
+              <option value="" selected>--</option>
             </select>
             <label for="driver">Driver</label>
           </div>
@@ -551,6 +558,7 @@
             <label for="codriver">Co-Driver (opsional)</label>
           </div>
         </div>
+        <!-- Baris 3: Km Awal - Km Akhir -->
         <div class="grid g2" style="margin-bottom:0">
           <div class="float-field">
             <input type="number" id="kmAwal" step="0.1" inputmode="decimal" placeholder=" ">
@@ -682,6 +690,27 @@ let shiftCheckPassed = false;
 let adminAuthenticated = false;
 
 /* ============================================================
+   HELPER: FLOATING LABEL SYNC
+   ============================================================ */
+function syncFloatFields(scope) {
+  const root = scope || document;
+  root.querySelectorAll('.float-field').forEach(wrap => {
+    const ctrl = wrap.querySelector('input, select, textarea');
+    if (!ctrl) return;
+    let has = false;
+    if (ctrl.tagName === 'SELECT') {
+      has = !!ctrl.value;
+    } else {
+      has = !!String(ctrl.value || '').trim();
+    }
+    wrap.classList.toggle('has-value', has);
+    if (ctrl.tagName === 'SELECT') {
+      ctrl.dataset.empty = has ? 'false' : 'true';
+    }
+  });
+}
+
+/* ============================================================
    TOAST & MODAL
    ============================================================ */
 function toast(msg, ms = 2200) {
@@ -746,10 +775,17 @@ async function loadMasterData() {
     });
 
     fillFilterSelects();
+    setDefaultFilterDates();
 
     status.textContent = '';
     status.className = '';
     restoreDraft();
+
+    // tanggal default hari ini untuk form tulis
+    const tgl = document.getElementById('tanggal');
+    if (tgl && !tgl.value) tgl.value = todayIso();
+
+    syncFloatFields();
   } catch (e) {
     console.error('Gagal load:', e);
     status.innerHTML = '⚠️ ' + e.message;
@@ -758,39 +794,46 @@ async function loadMasterData() {
   }
 }
 
+function todayIso() {
+  const t = new Date();
+  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+}
+
 function fillSelect(id, items, withEmpty = false) {
   const sel = document.getElementById(id);
   if (!sel) return;
+  const cur = sel.value;
   while (sel.options.length > 1) sel.remove(1);
-  if (!withEmpty && sel.options.length === 1 && !sel.options[0].disabled) {
-    // Untuk select dengan opsi placeholder (data-empty), pastikan tetap ada placeholder
-  }
   items.forEach(v => {
     const opt = document.createElement('option');
     opt.value = v; opt.textContent = v;
     sel.appendChild(opt);
   });
-  // Set data-empty agar floating label naik kalau ada nilai terpilih
+  if (cur && items.includes(cur)) sel.value = cur;
   sel.dataset.empty = sel.value ? 'false' : 'true';
 }
 
 function fillKategoriSelect(sel) {
+  const cur = sel.value;
   while (sel.options.length > 1) sel.remove(1);
   Object.keys(window.MASTER.kategoriJenisMap).forEach(k => {
     const opt = document.createElement('option');
     opt.value = k; opt.textContent = k;
     sel.appendChild(opt);
   });
+  if (cur && window.MASTER.kategoriJenisMap[cur]) sel.value = cur;
   sel.dataset.empty = sel.value ? 'false' : 'true';
 }
 
 function fillLokasiSelect(sel) {
+  const cur = sel.value;
   while (sel.options.length > 1) sel.remove(1);
   (window.MASTER.lokasi || []).forEach(v => {
     const opt = document.createElement('option');
     opt.value = v; opt.textContent = v;
     sel.appendChild(opt);
   });
+  if (cur && (window.MASTER.lokasi || []).includes(cur)) sel.value = cur;
   sel.dataset.empty = sel.value ? 'false' : 'true';
 }
 
@@ -809,7 +852,7 @@ function uraianTemplate() {
       </div>
       <div class="float-field">
         <select class="u-lokasi" data-empty="true">
-          <option value="" disabled selected hidden></option>
+          <option value="" selected>-- Pilih --</option>
         </select>
         <label>Lokasi</label>
       </div>
@@ -821,7 +864,7 @@ function uraianTemplate() {
     <div class="grid g2">
       <div class="float-field">
         <select class="u-kategori" data-empty="true">
-          <option value="" disabled selected hidden></option>
+          <option value="" selected>-- Pilih --</option>
         </select>
         <label>Kategori</label>
       </div>
@@ -832,9 +875,11 @@ function uraianTemplate() {
         </div>
       </div>
     </div>
-    <div class="float-field">
-      <textarea class="u-keterangan" placeholder=" "></textarea>
-      <label>Keterangan (opsional)</label>
+    <div class="grid g1">
+      <div class="float-field">
+        <textarea class="u-keterangan" placeholder=" "></textarea>
+        <label>Keterangan (opsional)</label>
+      </div>
     </div>
   `;
 
@@ -848,6 +893,7 @@ function uraianTemplate() {
   kategoriSel.addEventListener('change', () => {
     kategoriSel.dataset.empty = kategoriSel.value ? 'false' : 'true';
     renderJenisCheckbox(jenisBox, kategoriSel.value);
+    syncFloatFields(wrap);
     saveDraft();
   });
 
@@ -861,23 +907,19 @@ function uraianTemplate() {
     autoHideInfoUmum();
   };
 
-  // Update data-empty setiap ada perubahan supaya floating label benar
   wrap.querySelectorAll('input,select,textarea').forEach(el => {
     const update = () => {
       if (el.tagName === 'SELECT') {
         el.dataset.empty = el.value ? 'false' : 'true';
       }
+      syncFloatFields(wrap);
       saveDraft();
     };
     el.addEventListener('change', update);
-    el.addEventListener('input', () => {
-      if (el.tagName === 'SELECT') {
-        el.dataset.empty = el.value ? 'false' : 'true';
-      }
-      saveDraft();
-    });
+    el.addEventListener('input', update);
   });
 
+  syncFloatFields(wrap);
   return wrap;
 }
 
@@ -992,11 +1034,6 @@ function restoreDraft() {
   if (info.kmAwal)   document.getElementById('kmAwal').value = info.kmAwal;
   if (info.kmAkhir)  document.getElementById('kmAkhir').value = info.kmAkhir;
 
-  ['unit','shift','driver','codriver'].forEach(id => {
-    const el = document.getElementById(id);
-    el.dataset.empty = el.value ? 'false' : 'true';
-  });
-
   const container = document.getElementById('uraianContainer');
   container.innerHTML = '';
   const arr = (d.uraian && d.uraian.length) ? d.uraian : [{}];
@@ -1016,19 +1053,24 @@ function restoreDraft() {
     }
 
     if (u.kategori) {
-      kat.value = u.kategori;
-      renderJenisCheckbox(box, u.kategori);
-      (u.jenisArr || []).forEach(v => {
-        const cb = box.querySelector(`input[type="checkbox"][value="${CSS.escape(v)}"]`);
-        if (cb) cb.checked = true;
-      });
+      const opts = [...kat.options].map(o => o.value);
+      if (opts.includes(u.kategori)) {
+        kat.value = u.kategori;
+        renderJenisCheckbox(box, u.kategori);
+        (u.jenisArr || []).forEach(v => {
+          const cb = box.querySelector(`input[type="checkbox"][value="${CSS.escape(v)}"]`);
+          if (cb) cb.checked = true;
+        });
+      }
     }
-    // update data-empty setelah restore
     node.querySelectorAll('select').forEach(s => {
       s.dataset.empty = s.value ? 'false' : 'true';
     });
+    syncFloatFields(node);
     container.appendChild(node);
   });
+
+  syncFloatFields();
 
   if (d.info.shiftCheckPassed) {
     openUraianSection(true);
@@ -1048,6 +1090,7 @@ function clearDraft() {
     if (el.tagName === 'SELECT') {
       el.dataset.empty = el.value ? 'false' : 'true';
     }
+    syncFloatFields();
     saveDraft();
   };
   el.addEventListener('change', update);
@@ -1326,10 +1369,18 @@ async function doSubmit(payload) {
     document.getElementById('formLaporan').reset();
     document.getElementById('uraianContainer').innerHTML = '';
     document.getElementById('uraianContainer').appendChild(uraianTemplate());
+
+    // Kembalikan "--" sebagai default select setelah reset
     ['unit','shift','driver','codriver'].forEach(id => {
       const el = document.getElementById(id);
-      el.dataset.empty = el.value ? 'false' : 'true';
+      el.value = '';
+      el.dataset.empty = 'true';
     });
+    // Tanggal dikembalikan ke hari ini
+    document.getElementById('tanggal').value = todayIso();
+
+    syncFloatFields();
+
     openUraianSection(false);
     setShiftBanner('', '');
     autoHideInfoUmum();
@@ -1764,6 +1815,7 @@ async function refreshAfterAdmin() {
       }
     });
     fillFilterSelects();
+    syncFloatFields();
   } catch {}
 }
 
@@ -1796,7 +1848,9 @@ function switchTab(tab) {
   if (sticky) sticky.style.display = (tab === 'tulis') ? '' : 'none';
 
   if (tab === 'laporan') {
+    setDefaultFilterDates();
     fillFilterSelects();
+    syncFloatFields();
     if (!document.getElementById('laporanResult').dataset.loaded) {
       loadLaporan();
     }
@@ -1828,6 +1882,7 @@ function fillFilterSelects() {
   updateJenisFilter();
 
   fillLokasiFilterBox();
+  syncFloatFields();
 }
 
 function fillLokasiFilterBox() {
@@ -1878,6 +1933,7 @@ function updateJenisFilter() {
   });
   if (cur && list.includes(cur)) sel.value = cur;
   sel.dataset.empty = sel.value ? 'false' : 'true';
+  syncFloatFields();
 }
 
 document.getElementById('fKategori').addEventListener('change', updateJenisFilter);
@@ -1891,6 +1947,18 @@ document.getElementById('btnLokasiKosong').addEventListener('click', () => {
   document.querySelectorAll('#fLokasiBox input[type="checkbox"]').forEach(cb => cb.checked = false);
   document.getElementById('laporanResult').dataset.loaded = '';
 });
+
+/* ============================================================
+   DEFAULT FILTER TANGGAL (hari ini)
+   ============================================================ */
+function setDefaultFilterDates() {
+  const iso = todayIso();
+  const dari = document.getElementById('fTanggalDari');
+  const sampai = document.getElementById('fTanggalSampai');
+  if (dari && !dari.value) dari.value = iso;
+  if (sampai && !sampai.value) sampai.value = iso;
+  syncFloatFields();
+}
 
 /* ============================================================
    LOAD & RENDER LAPORAN (TABEL)
@@ -1910,6 +1978,8 @@ document.getElementById('btnResetFilter').addEventListener('click', () => {
   document.querySelectorAll('#fLokasiBox input[type="checkbox"]')
     .forEach(cb => cb.checked = false);
   updateJenisFilter();
+  setDefaultFilterDates();
+  syncFloatFields();
   document.getElementById('laporanResult').dataset.loaded = '';
   loadLaporan();
 });
