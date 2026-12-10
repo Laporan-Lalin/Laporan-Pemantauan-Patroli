@@ -12,67 +12,64 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background: #f0f2f5; color: #1a1a1a;
     padding-bottom: 40px; min-height: 100vh;
+    font-size: 13px;
   }
 
   header {
     background: linear-gradient(135deg, #1e3c72, #2a5298);
-    color: #fff; padding: 10px 12px;
+    color: #fff; padding: 9px 12px;
     position: sticky; top: 0; z-index: 50;
     box-shadow: 0 2px 8px rgba(0,0,0,.15);
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
-  header h1 { font-size: .92rem; font-weight: 700; line-height: 1.2; flex: 1; }
+  header h1 { font-size: .82rem; font-weight: 700; line-height: 1.2; flex: 1; }
   #btnAdmin {
     background: rgba(255,255,255,.18); color: #fff;
     border: 1px solid rgba(255,255,255,.4);
-    padding: 6px 10px; border-radius: 8px;
-    font-size: .75rem; font-weight: 700; cursor: pointer;
+    padding: 5px 9px; border-radius: 7px;
+    font-size: .7rem; font-weight: 700; cursor: pointer;
     white-space: nowrap;
   }
   #btnAdmin:active { background: rgba(255,255,255,.3); }
 
   .info-sticky {
-    position: sticky; top: 44px; z-index: 40;
+    position: sticky; top: 40px; z-index: 40;
     background: #f0f2f5;
-    padding: 8px 12px 4px;
-    max-width: 640px; margin: 0 auto;
+    padding: 7px 12px 3px;
+    max-width: 560px; margin: 0 auto;
   }
   .info-sticky .card { margin-bottom: 6px; }
 
-  form { padding: 0 12px 12px; max-width: 640px; margin: 0 auto; }
+  form { padding: 0 12px 12px; max-width: 560px; margin: 0 auto; }
   .section-uraian { padding-top: 4px; }
 
   .card {
-    background: #fff; border-radius: 12px; padding: 12px;
-    margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.07);
+    background: #fff; border-radius: 11px; padding: 10px;
+    margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.07);
   }
   .card h2 {
-    font-size: .88rem; color: #1e3c72; margin-bottom: 10px;
+    font-size: .82rem; color: #1e3c72; margin-bottom: 8px;
     border-left: 3px solid #2a5298; padding-left: 7px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
   .card h2 .h2-toggle {
     background: #e8eef7; color: #1e3c72;
     border: none; border-radius: 6px;
-    padding: 3px 8px; font-size: .7rem; font-weight: 700;
+    padding: 3px 8px; font-size: .66rem; font-weight: 700;
     cursor: pointer; white-space: nowrap;
   }
   .card h2 .h2-toggle:active { background: #d6e0f0; }
 
-  /* ============================================================
-     GRID LAYOUT (dikembalikan ke susunan semula)
-     ============================================================ */
-  .grid { display: grid; gap: 10px; margin-bottom: 10px; }
-  .g3 { grid-template-columns: 1fr 1fr 1fr; }
-  .g2 { grid-template-columns: 1fr 1fr; }
+  /* GRID LAYOUT */
+  .grid { display: grid; gap: 7px; margin-bottom: 7px; }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .g1 { grid-template-columns: 1fr; }
   @media (max-width: 360px) {
-    .g3 { grid-template-columns: 1fr 1fr; }
+    .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
-  /* ============================================================
-     FLOATING LABEL — OUTLINED
-     ============================================================ */
+  /* FLOATING LABEL — OUTLINED */
   .float-field {
     position: relative;
     display: flex;
@@ -83,33 +80,33 @@
   .float-field select,
   .float-field textarea {
     width: 100%;
-    padding: 12px 10px 10px 10px;
+    padding: 9px 8px 8px 8px;
     border: 1.4px solid #d0d5dd;
     border-radius: 8px;
-    font-size: .88rem;
+    font-size: .8rem;
     font-family: inherit;
     background: #fafbfc;
     color: #1a1a1a;
     line-height: 1.3;
-    min-height: 46px;
+    min-height: 38px;
     appearance: none;
     -webkit-appearance: none;
   }
   .float-field textarea {
-    min-height: 70px;
+    min-height: 56px;
     resize: vertical;
-    padding-top: 14px;
+    padding-top: 11px;
   }
   .float-field select {
     background-image:
       linear-gradient(45deg, transparent 50%, #888 50%),
       linear-gradient(135deg, #888 50%, transparent 50%);
     background-position:
-      calc(100% - 16px) calc(1.2em + 2px),
-      calc(100% - 11px) calc(1.2em + 2px);
+      calc(100% - 14px) calc(1.15em + 1px),
+      calc(100% - 9px) calc(1.15em + 1px);
     background-size: 5px 5px, 5px 5px;
     background-repeat: no-repeat;
-    padding-right: 28px;
+    padding-right: 24px;
   }
   .float-field input:focus,
   .float-field select:focus,
@@ -122,10 +119,10 @@
 
   .float-field label {
     position: absolute;
-    left: 10px;
+    left: 8px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: .88rem;
+    font-size: .8rem;
     color: #888;
     pointer-events: none;
     transition: all .15s ease;
@@ -146,7 +143,7 @@
   .float-field.has-value > label {
     top: 0;
     transform: translateY(-50%);
-    font-size: .7rem;
+    font-size: .64rem;
     color: #2a5298;
     font-weight: 700;
     letter-spacing: .2px;
@@ -161,57 +158,57 @@
     background: #fff;
   }
 
-  /* Uraian item */
+  /* Uraian */
   .uraian-item {
     border: 1px dashed #c5cbd6; border-radius: 10px;
-    padding: 10px; margin-bottom: 10px;
+    padding: 9px; margin-bottom: 9px;
     position: relative; background: #f9fafc;
   }
   .uraian-item .btn-hapus {
-    position: absolute; top: 6px; right: 6px;
+    position: absolute; top: 5px; right: 5px;
     background: #ffe5e5; color: #d33;
     border: none; border-radius: 50%;
-    width: 24px; height: 24px; font-size: .95rem;
+    width: 22px; height: 22px; font-size: .9rem;
     cursor: pointer; display: flex; align-items: center; justify-content: center;
     z-index: 2;
   }
   .uraian-item .btn-hapus:active { transform: scale(.92); }
 
-  /* Jenis checkbox box */
+  /* Jenis */
   .jenis-box {
     border: 1.4px solid #d0d5dd; border-radius: 8px;
-    padding: 6px; background: #fafbfc;
-    max-height: 120px; overflow-y: auto;
-    display: flex; flex-direction: column; gap: 4px;
-    font-size: .82rem;
-    min-height: 46px;
+    padding: 5px; background: #fafbfc;
+    max-height: 110px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 3px;
+    font-size: .78rem;
+    min-height: 38px;
   }
   .jenis-box label {
     display: flex; align-items: center; gap: 6px;
     padding: 3px 4px; border-radius: 6px;
-    cursor: pointer; font-weight: 500; font-size: .82rem;
+    cursor: pointer; font-weight: 500; font-size: .78rem;
     color: #333; margin: 0;
   }
   .jenis-box label:hover { background: #eef3fb; }
   .jenis-box input[type="checkbox"] {
-    width: 15px; height: 15px; margin: 0;
+    width: 14px; height: 14px; margin: 0;
     flex-shrink: 0; accent-color: #2a5298;
   }
   .jenis-box .empty-msg {
-    font-size: .75rem; color: #999; font-style: italic; padding: 4px;
+    font-size: .72rem; color: #999; font-style: italic; padding: 4px;
   }
   .jenis-label {
-    font-size: .7rem; font-weight: 700; color: #555;
+    font-size: .66rem; font-weight: 700; color: #555;
     margin: 0 0 4px; text-transform: uppercase; letter-spacing: .2px;
   }
 
-  /* Multi-box (lokasi filter) */
+  /* Multi-box */
   .multi-box {
     border: 1.4px solid #d0d5dd; border-radius: 8px;
-    padding: 6px; background: #fafbfc;
-    max-height: 140px; overflow-y: auto;
-    display: flex; flex-direction: column; gap: 4px;
-    font-size: .82rem;
+    padding: 5px; background: #fafbfc;
+    max-height: 130px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 3px;
+    font-size: .78rem;
   }
   .multi-box label {
     display: flex; align-items: center; gap: 6px;
@@ -221,24 +218,24 @@
   }
   .multi-box label:hover { background: #eef3fb; }
   .multi-box input[type="checkbox"] {
-    width: 16px; height: 16px; margin: 0;
+    width: 15px; height: 15px; margin: 0;
     flex-shrink: 0; accent-color: #2a5298;
   }
   .multi-box .empty-msg {
-    font-size: .75rem; color: #999; font-style: italic; padding: 4px;
+    font-size: .72rem; color: #999; font-style: italic; padding: 4px;
   }
   .multi-actions { display: flex; gap: 6px; margin-top: 4px; }
   .mini-btn {
     background: #e8eef7; color: #1e3c72; border: none;
-    border-radius: 6px; padding: 4px 8px;
-    font-size: .72rem; font-weight: 700; cursor: pointer;
+    border-radius: 6px; padding: 3px 8px;
+    font-size: .68rem; font-weight: 700; cursor: pointer;
   }
   .mini-btn:active { background: #d6e0f0; }
 
   /* Tombol */
   .btn-primary, .btn-secondary {
-    width: 100%; padding: 11px; border: none;
-    border-radius: 10px; font-size: .92rem; font-weight: 700;
+    width: 100%; padding: 9px; border: none;
+    border-radius: 9px; font-size: .82rem; font-weight: 700;
     cursor: pointer; font-family: inherit;
   }
   .btn-primary {
@@ -254,8 +251,8 @@
   .btn-secondary:active { background: #d6e0f0; }
 
   #statusMsg {
-    text-align: center; margin-top: 10px;
-    font-weight: 600; font-size: .85rem; min-height: 1.3em;
+    text-align: center; margin-top: 8px;
+    font-weight: 600; font-size: .8rem; min-height: 1.3em;
   }
   #statusMsg.ok  { color: #1a8b3c; }
   #statusMsg.err { color: #d33; }
@@ -265,90 +262,90 @@
   .modal-bg {
     position: fixed; inset: 0; background: rgba(0,0,0,.55);
     display: none; align-items: center; justify-content: center;
-    z-index: 100; padding: 16px;
+    z-index: 100; padding: 14px;
   }
   .modal-bg.show { display: flex; }
   .modal {
     background: #fff; border-radius: 14px;
-    padding: 18px; width: 100%; max-width: 420px;
+    padding: 16px; width: 100%; max-width: 400px;
     max-height: 90vh; overflow-y: auto;
     box-shadow: 0 8px 30px rgba(0,0,0,.25);
     animation: pop .18s ease;
   }
   @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   .modal h3 {
-    font-size: 1rem; color: #1e3c72; margin-bottom: 10px;
+    font-size: .92rem; color: #1e3c72; margin-bottom: 10px;
     border-left: 3px solid #2a5298; padding-left: 7px;
   }
-  .modal p { font-size: .85rem; color: #444; margin-bottom: 10px; line-height: 1.5; }
-  .modal .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+  .modal p { font-size: .8rem; color: #444; margin-bottom: 10px; line-height: 1.5; }
+  .modal .modal-actions { display: flex; gap: 8px; margin-top: 12px; }
   .modal .modal-actions button { flex: 1; margin: 0; }
   .modal .btn-cancel {
     background: #e8e8e8; color: #444;
-    border: none; border-radius: 10px;
-    padding: 11px; font-weight: 700; font-size: .9rem; cursor: pointer;
+    border: none; border-radius: 9px;
+    padding: 9px; font-weight: 700; font-size: .82rem; cursor: pointer;
   }
   .modal .btn-confirm {
     background: linear-gradient(135deg, #1e3c72, #2a5298);
-    color: #fff; border: none; border-radius: 10px;
-    padding: 11px; font-weight: 700; font-size: .9rem; cursor: pointer;
+    color: #fff; border: none; border-radius: 9px;
+    padding: 9px; font-weight: 700; font-size: .82rem; cursor: pointer;
   }
 
   /* Admin */
   .admin-tabs { display: flex; gap: 4px; margin-bottom: 10px; flex-wrap: wrap; }
   .admin-tabs button {
-    flex: 1; min-width: 70px; padding: 7px 6px;
+    flex: 1; min-width: 66px; padding: 6px 5px;
     border: 1.4px solid #d0d5dd; background: #fafbfc;
-    border-radius: 8px; font-size: .72rem; font-weight: 700;
+    border-radius: 8px; font-size: .68rem; font-weight: 700;
     color: #555; cursor: pointer;
   }
   .admin-tabs button.active {
     background: #2a5298; color: #fff; border-color: #2a5298;
   }
-  .admin-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; }
+  .admin-list { display: flex; flex-direction: column; gap: 5px; max-height: 240px; overflow-y: auto; }
   .admin-row {
     display: flex; align-items: center; gap: 6px;
-    padding: 6px 8px; background: #f9fafc;
-    border: 1px solid #e2e6ee; border-radius: 8px;
-    font-size: .82rem;
+    padding: 5px 7px; background: #f9fafc;
+    border: 1px solid #e2e6ee; border-radius: 7px;
+    font-size: .78rem;
   }
   .admin-row span { flex: 1; word-break: break-word; }
   .admin-row button {
     border: none; background: #ffe5e5; color: #d33;
-    width: 26px; height: 26px; border-radius: 50%;
-    cursor: pointer; font-weight: 700; font-size: .9rem;
+    width: 24px; height: 24px; border-radius: 50%;
+    cursor: pointer; font-weight: 700; font-size: .85rem;
     display: flex; align-items: center; justify-content: center;
   }
   .admin-add { margin-top: 8px; }
   .admin-add textarea {
-    width: 100%; padding: 8px 9px; font-size: .82rem;
+    width: 100%; padding: 7px 8px; font-size: .78rem;
     border: 1.4px solid #d0d5dd; border-radius: 8px;
-    font-family: inherit; resize: vertical; min-height: 60px;
+    font-family: inherit; resize: vertical; min-height: 52px;
   }
   .admin-add button {
-    width: 100%; margin-top: 6px; padding: 9px 12px;
+    width: 100%; margin-top: 5px; padding: 8px 10px;
     border: none; border-radius: 8px;
     background: #2a5298; color: #fff; font-weight: 700;
-    font-size: .85rem; cursor: pointer;
+    font-size: .8rem; cursor: pointer;
   }
   .admin-note {
-    font-size: .7rem; color: #888; margin-top: 6px;
+    font-size: .66rem; color: #888; margin-top: 6px;
     font-style: italic; line-height: 1.4;
   }
 
   .pass-panel {
     background: #f5f8ff; border: 1px solid #cfdbf0;
-    border-radius: 10px; padding: 10px; margin-bottom: 10px;
+    border-radius: 10px; padding: 9px; margin-bottom: 10px;
   }
   .pass-panel .pass-label {
-    font-size: .72rem; font-weight: 700; color: #555;
+    font-size: .66rem; font-weight: 700; color: #555;
     text-transform: uppercase; margin: 8px 0 4px;
   }
   .pass-panel .pass-label:first-child { margin-top: 0; }
   .pass-panel .pass-value {
     background: #fff; border: 1.4px solid #d0d5dd;
-    border-radius: 8px; padding: 8px 10px;
-    font-size: .95rem; font-weight: 700; color: #1e3c72;
+    border-radius: 8px; padding: 7px 9px;
+    font-size: .88rem; font-weight: 700; color: #1e3c72;
     font-family: ui-monospace, Menlo, monospace;
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
@@ -356,22 +353,22 @@
   .pass-panel .pass-value button {
     background: #e8eef7; color: #1e3c72; border: none;
     border-radius: 6px; padding: 4px 8px;
-    font-size: .7rem; font-weight: 700; cursor: pointer;
+    font-size: .66rem; font-weight: 700; cursor: pointer;
     white-space: nowrap;
   }
   .pass-panel .pass-refresh {
-    width: 100%; margin-top: 8px; padding: 8px;
+    width: 100%; margin-top: 8px; padding: 7px;
     background: #2a5298; color: #fff; border: none; border-radius: 8px;
-    font-size: .8rem; font-weight: 700; cursor: pointer;
+    font-size: .76rem; font-weight: 700; cursor: pointer;
   }
   .pass-loading { color: #2a5298; font-style: italic; }
   .pass-error { color: #d33; }
 
   /* Toast */
   .toast {
-    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-    background: #333; color: #fff; padding: 9px 16px;
-    border-radius: 20px; font-size: .8rem; z-index: 200;
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+    background: #333; color: #fff; padding: 8px 14px;
+    border-radius: 20px; font-size: .76rem; z-index: 200;
     opacity: 0; transition: opacity .3s; pointer-events: none;
     box-shadow: 0 4px 14px rgba(0,0,0,.3);
     max-width: 90%; text-align: center;
@@ -381,7 +378,7 @@
   .konfirmasi-box {
     background: #f5f8ff; border: 1px solid #cfdbf0;
     border-radius: 8px; padding: 8px 10px; margin-bottom: 8px;
-    font-size: .82rem; line-height: 1.6;
+    font-size: .78rem; line-height: 1.6;
   }
   .konfirmasi-box b { color: #1e3c72; }
 
@@ -389,100 +386,100 @@
   .tabbar-notch {
     position: fixed;
     bottom: 0; left: 50%; transform: translateX(-50%);
-    width: 100%; max-width: 640px;
+    width: 100%; max-width: 560px;
     background: #fff;
-    border-radius: 22px 22px 0 0;
+    border-radius: 20px 20px 0 0;
     box-shadow: 0 -4px 20px rgba(0,0,0,.12);
     z-index: 60;
-    padding: 6px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 5px 10px calc(7px + env(safe-area-inset-bottom, 0px));
     display: flex; gap: 8px;
   }
   .tabbar-notch::before {
     content: '';
-    position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
-    width: 40px; height: 4px; background: #d0d5dd; border-radius: 2px;
+    position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    width: 36px; height: 4px; background: #d0d5dd; border-radius: 2px;
   }
   .tabbar-notch button {
-    flex: 1; padding: 10px 8px;
-    border: none; border-radius: 14px;
+    flex: 1; padding: 8px 6px;
+    border: none; border-radius: 12px;
     background: #f0f2f5; color: #555;
-    font-size: .82rem; font-weight: 700;
+    font-size: .76rem; font-weight: 700;
     cursor: pointer; font-family: inherit;
     display: flex; flex-direction: column; align-items: center; gap: 2px;
     transition: all .2s;
   }
-  .tabbar-notch button .tab-icon { font-size: 1.1rem; line-height: 1; }
+  .tabbar-notch button .tab-icon { font-size: 1rem; line-height: 1; }
   .tabbar-notch button.active {
     background: linear-gradient(135deg, #1e3c72, #2a5298);
     color: #fff;
     box-shadow: 0 3px 10px rgba(30,60,114,.35);
   }
 
-  .panel-laporan { display: none; padding: 0 12px 100px; max-width: 640px; margin: 0 auto; }
+  .panel-laporan { display: none; padding: 0 12px 100px; max-width: 560px; margin: 0 auto; }
   .panel-laporan.active { display: block; }
   .panel-tulis { padding-bottom: 100px; }
   .panel-tulis.hidden { display: none; }
 
-  .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .filter-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .filter-actions { display: flex; gap: 7px; margin-top: 9px; }
   .filter-actions button { flex: 1; }
   .btn-filter {
     background: linear-gradient(135deg, #1e3c72, #2a5298);
-    color: #fff; border: none; border-radius: 10px;
-    padding: 10px; font-weight: 700; font-size: .85rem; cursor: pointer;
+    color: #fff; border: none; border-radius: 9px;
+    padding: 9px; font-weight: 700; font-size: .8rem; cursor: pointer;
   }
   .btn-reset-filter {
     background: #e8eef7; color: #1e3c72; border: none;
-    border-radius: 10px; padding: 10px; font-weight: 700;
-    font-size: .85rem; cursor: pointer;
+    border-radius: 9px; padding: 9px; font-weight: 700;
+    font-size: .8rem; cursor: pointer;
   }
   .filter-body.hidden { display: none; }
 
-  /* Tabel laporan */
+  /* Tabel */
   .table-wrap {
     width: 100%; overflow-x: auto;
-    background: #fff; border-radius: 12px;
+    background: #fff; border-radius: 11px;
     box-shadow: 0 2px 6px rgba(0,0,0,.07);
     margin-bottom: 10px;
     -webkit-overflow-scrolling: touch;
   }
   .laporan-table {
     border-collapse: collapse; width: 100%;
-    font-size: .75rem; min-width: 900px;
+    font-size: .7rem; min-width: 820px;
   }
   .laporan-table thead th {
     background: linear-gradient(135deg, #1e3c72, #2a5298);
-    color: #fff; font-weight: 700; font-size: .72rem;
-    padding: 8px 8px; text-align: left; white-space: nowrap;
+    color: #fff; font-weight: 700; font-size: .66rem;
+    padding: 7px 7px; text-align: left; white-space: nowrap;
     border-right: 1px solid rgba(255,255,255,.15);
     position: sticky; top: 0; z-index: 2;
   }
   .laporan-table thead th:last-child { border-right: none; }
   .laporan-table tbody td {
-    padding: 7px 8px; border-bottom: 1px solid #eef1f6;
+    padding: 6px 7px; border-bottom: 1px solid #eef1f6;
     vertical-align: top; line-height: 1.45;
   }
   .laporan-table tbody tr:nth-child(even) { background: #fafbfe; }
   .laporan-table tbody tr:hover { background: #eef3fb; }
   .laporan-table tbody tr:last-child td { border-bottom: none; }
-  .laporan-table .col-no { text-align: center; width: 40px; color: #888; }
+  .laporan-table .col-no { text-align: center; width: 36px; color: #888; }
   .laporan-table .cell-mono { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .laporan-table .cell-tag {
     display: inline-block; background: #e8eef7; color: #2a5298;
-    padding: 1px 5px; border-radius: 5px; font-size: .68rem; margin: 1px 2px 1px 0;
+    padding: 1px 5px; border-radius: 5px; font-size: .62rem; margin: 1px 2px 1px 0;
   }
   .laporan-table .cell-empty { color: #aaa; font-style: italic; }
-  .laporan-table .lc-ket { color: #555; font-size: .72rem; }
+  .laporan-table .lc-ket { color: #555; font-size: .68rem; }
 
-  .empty-state { text-align: center; padding: 30px 16px; color: #999; font-size: .85rem; }
-  .loading-state { text-align: center; padding: 24px; color: #2a5298; font-size: .85rem; }
+  .empty-state { text-align: center; padding: 26px 14px; color: #999; font-size: .8rem; }
+  .loading-state { text-align: center; padding: 22px; color: #2a5298; font-size: .8rem; }
 
   #sectionUraian { display: none; }
   #sectionUraian.show { display: block; }
 
   .shift-check-banner {
-    font-size: .78rem; padding: 8px 10px; border-radius: 8px;
-    margin-top: 8px; line-height: 1.5; display: none;
+    font-size: .74rem; padding: 7px 9px; border-radius: 8px;
+    margin-top: 7px; line-height: 1.5; display: none;
   }
   .shift-check-banner.ok {
     display: block; background: #e8f7ee; color: #1a8b3c;
@@ -499,8 +496,8 @@
 
   .warning-box {
     background: #fff8e6; border: 1px solid #f0d58a;
-    border-radius: 8px; padding: 10px 12px; margin-bottom: 10px;
-    font-size: .82rem; line-height: 1.6; color: #7a5a00;
+    border-radius: 8px; padding: 9px 11px; margin-bottom: 9px;
+    font-size: .78rem; line-height: 1.6; color: #7a5a00;
   }
   .warning-box b { color: #6b4a00; }
 </style>
@@ -521,7 +518,6 @@
         <button type="button" class="h2-toggle" id="btnToggleInfoUmum">Sembunyikan</button>
       </h2>
       <div class="card-body" id="infoUmumBody">
-        <!-- Baris 1: Tanggal - Unit - Shift -->
         <div class="grid g3">
           <div class="float-field">
             <input type="date" id="tanggal" placeholder=" ">
@@ -543,7 +539,6 @@
             <label for="shift">Shift</label>
           </div>
         </div>
-        <!-- Baris 2: Driver - Co-Driver -->
         <div class="grid g2">
           <div class="float-field">
             <select id="driver" data-empty="true">
@@ -558,7 +553,6 @@
             <label for="codriver">Co-Driver (opsional)</label>
           </div>
         </div>
-        <!-- Baris 3: Km Awal - Km Akhir -->
         <div class="grid g2" style="margin-bottom:0">
           <div class="float-field">
             <input type="number" id="kmAwal" step="0.1" inputmode="decimal" placeholder=" ">
@@ -570,7 +564,7 @@
           </div>
         </div>
 
-        <button type="button" id="btnCekShift" class="btn-secondary" style="margin-top:10px">
+        <button type="button" id="btnCekShift" class="btn-secondary" style="margin-top:9px">
           🔍 Cek Shift Sebelumnya &amp; Buka Uraian
         </button>
         <div id="shiftCheckBanner" class="shift-check-banner"></div>
@@ -593,7 +587,7 @@
 </div>
 
 <div class="panel-laporan" id="panelLaporan">
-  <section class="card" style="margin-top:12px">
+  <section class="card" style="margin-top:10px">
     <h2>
       Filter Laporan
       <button type="button" class="h2-toggle" id="btnToggleFilter">Sembunyikan</button>
@@ -608,14 +602,16 @@
           <input type="date" id="fTanggalSampai" placeholder=" ">
           <label for="fTanggalSampai">Tanggal Sampai</label>
         </div>
-        <div class="float-field">
-          <select id="fUnit" data-empty="true">
+
+        <!-- Select filter dengan default "Semua" — label otomatis naik -->
+        <div class="float-field has-value">
+          <select id="fUnit" data-empty="false">
             <option value="" selected>Semua</option>
           </select>
           <label for="fUnit">Unit</label>
         </div>
-        <div class="float-field">
-          <select id="fShift" data-empty="true">
+        <div class="float-field has-value">
+          <select id="fShift" data-empty="false">
             <option value="" selected>Semua</option>
             <option>Shift 1</option>
             <option>Shift 2</option>
@@ -623,21 +619,21 @@
           </select>
           <label for="fShift">Shift</label>
         </div>
-        <div class="float-field">
-          <select id="fKategori" data-empty="true">
+        <div class="float-field has-value">
+          <select id="fKategori" data-empty="false">
             <option value="" selected>Semua</option>
           </select>
           <label for="fKategori">Kategori</label>
         </div>
-        <div class="float-field">
-          <select id="fJenis" data-empty="true">
+        <div class="float-field has-value">
+          <select id="fJenis" data-empty="false">
             <option value="" selected>Semua</option>
           </select>
           <label for="fJenis">Jenis</label>
         </div>
       </div>
 
-      <div style="margin-top:10px">
+      <div style="margin-top:9px">
         <div class="jenis-label">Lokasi (bisa pilih beberapa)</div>
         <div id="fLokasiBox" class="multi-box">
           <div class="empty-msg">Memuat...</div>
@@ -697,9 +693,14 @@ function syncFloatFields(scope) {
   root.querySelectorAll('.float-field').forEach(wrap => {
     const ctrl = wrap.querySelector('input, select, textarea');
     if (!ctrl) return;
+
+    // Select "Semua" dengan value="" tetap dianggap berisi untuk tujuan label
+    const isDefaultSemua = ctrl.tagName === 'SELECT' &&
+      ctrl.dataset.defaultSemua === 'true';
+
     let has = false;
     if (ctrl.tagName === 'SELECT') {
-      has = !!ctrl.value;
+      has = !!ctrl.value || isDefaultSemua;
     } else {
       has = !!String(ctrl.value || '').trim();
     }
@@ -781,7 +782,6 @@ async function loadMasterData() {
     status.className = '';
     restoreDraft();
 
-    // tanggal default hari ini untuk form tulis
     const tgl = document.getElementById('tanggal');
     if (tgl && !tgl.value) tgl.value = todayIso();
 
@@ -948,7 +948,7 @@ document.getElementById('btnTambahUraian').addEventListener('click', () => {
 });
 
 /* ============================================================
-   AUTO-HIDE INFORMASI UMUM (jika uraian > 1)
+   AUTO-HIDE INFORMASI UMUM
    ============================================================ */
 function autoHideInfoUmum() {
   const count = document.querySelectorAll('.uraian-item').length;
@@ -1201,7 +1201,7 @@ document.getElementById('btnCekShift').addEventListener('click', async () => {
         <input type="password" id="prevShiftPass" placeholder=" ">
         <label for="prevShiftPass">Password peringatan shift</label>
       </div>
-      <p id="prevShiftErr" style="color:#d33;font-size:.8rem;margin-top:6px;display:none">Password salah</p>
+      <p id="prevShiftErr" style="color:#d33;font-size:.74rem;margin-top:6px;display:none">Password salah</p>
       <div class="modal-actions">
         <button class="btn-cancel" onclick="closeModal()">Batal</button>
         <button class="btn-confirm" id="btnPrevShiftConfirm">Lanjut</button>
@@ -1260,7 +1260,7 @@ function showKonfirmasi(payload) {
       <b>Km Awal:</b> ${payload.kmAwal || '-'} &nbsp;·&nbsp; <b>Km Akhir:</b> ${payload.kmAkhir || '-'}
     </div>
 
-    <p style="text-align:center;font-size:1rem;margin:14px 0">
+    <p style="text-align:center;font-size:.92rem;margin:12px 0">
       <b>${payload.uraian.length}</b> uraian pemantauan akan disimpan.
     </p>
 
@@ -1370,13 +1370,11 @@ async function doSubmit(payload) {
     document.getElementById('uraianContainer').innerHTML = '';
     document.getElementById('uraianContainer').appendChild(uraianTemplate());
 
-    // Kembalikan "--" sebagai default select setelah reset
     ['unit','shift','driver','codriver'].forEach(id => {
       const el = document.getElementById(id);
       el.value = '';
       el.dataset.empty = 'true';
     });
-    // Tanggal dikembalikan ke hari ini
     document.getElementById('tanggal').value = todayIso();
 
     syncFloatFields();
@@ -1405,7 +1403,7 @@ document.getElementById('btnAdmin').addEventListener('click', () => {
       <input type="password" id="adminPass" placeholder=" ">
       <label for="adminPass">Password</label>
     </div>
-    <p id="adminPassErr" style="color:#d33;font-size:.8rem;margin-top:6px;display:none">Password salah</p>
+    <p id="adminPassErr" style="color:#d33;font-size:.74rem;margin-top:6px;display:none">Password salah</p>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal()">Batal</button>
       <button class="btn-confirm" id="btnLogin">Masuk</button>
@@ -1594,8 +1592,8 @@ function renderJenisAdmin() {
   const jenisArr = map[selKat] || [];
 
   return `
-    <label style="font-size:.8rem;font-weight:700;color:#555">Pilih Kategori:</label>
-    <select id="adminKatSel" style="width:100%;padding:8px;margin:4px 0 8px;border:1.4px solid #d0d5dd;border-radius:8px">
+    <label style="font-size:.76rem;font-weight:700;color:#555">Pilih Kategori:</label>
+    <select id="adminKatSel" style="width:100%;padding:7px;margin:4px 0 8px;border:1.4px solid #d0d5dd;border-radius:8px;font-size:.78rem">
       ${katList.map(k => `<option>${escapeHtml(k)}</option>`).join('')}
     </select>
     <div id="adminJenisList">
@@ -1875,7 +1873,11 @@ function fillFilterSelects() {
       sel.appendChild(o);
     });
     if (cur && items.includes(cur)) sel.value = cur;
-    sel.dataset.empty = sel.value ? 'false' : 'true';
+    // Filter selects selalu punya default "Semua" → label naik
+    sel.dataset.defaultSemua = 'true';
+    sel.dataset.empty = 'false';
+    const wrap = sel.closest('.float-field');
+    if (wrap) wrap.classList.add('has-value');
   };
   fill('fUnit', window.MASTER.unit || []);
   fill('fKategori', Object.keys(window.MASTER.kategoriJenisMap || {}));
@@ -1932,7 +1934,10 @@ function updateJenisFilter() {
     sel.appendChild(o);
   });
   if (cur && list.includes(cur)) sel.value = cur;
-  sel.dataset.empty = sel.value ? 'false' : 'true';
+  sel.dataset.defaultSemua = 'true';
+  sel.dataset.empty = 'false';
+  const wrap = sel.closest('.float-field');
+  if (wrap) wrap.classList.add('has-value');
   syncFloatFields();
 }
 
@@ -1969,11 +1974,19 @@ document.getElementById('btnTerapkanFilter').addEventListener('click', () => {
 });
 
 document.getElementById('btnResetFilter').addEventListener('click', () => {
-  ['fTanggalDari','fTanggalSampai','fUnit','fShift','fKategori','fJenis']
+  ['fTanggalDari','fTanggalSampai']
     .forEach(id => {
       const el = document.getElementById(id);
       el.value = '';
-      if (el.tagName === 'SELECT') el.dataset.empty = 'true';
+    });
+  ['fUnit','fShift','fKategori','fJenis']
+    .forEach(id => {
+      const el = document.getElementById(id);
+      el.value = '';
+      el.dataset.defaultSemua = 'true';
+      el.dataset.empty = 'false';
+      const wrap = el.closest('.float-field');
+      if (wrap) wrap.classList.add('has-value');
     });
   document.querySelectorAll('#fLokasiBox input[type="checkbox"]')
     .forEach(cb => cb.checked = false);
@@ -2036,7 +2049,7 @@ function renderLaporanTabel(list) {
   const rowsHtml = list.map((l, idx) => {
     const uraianHtml = l.uraian.length
       ? l.uraian.map((u, i) => `
-          <div style="margin-bottom:${i === l.uraian.length - 1 ? 0 : '5px'};padding-bottom:${i === l.uraian.length - 1 ? 0 : '5px'};border-bottom:${i === l.uraian.length - 1 ? 'none' : '1px dashed #dde3ee'}">
+          <div style="margin-bottom:${i === l.uraian.length - 1 ? 0 : '4px'};padding-bottom:${i === l.uraian.length - 1 ? 0 : '4px'};border-bottom:${i === l.uraian.length - 1 ? 'none' : '1px dashed #dde3ee'}">
             <span style="font-weight:700;color:#1e3c72">${escapeHtml(u.jam || '-')}</span>
             · ${escapeHtml(u.lokasi || '-')}
             · STA ${escapeHtml(u.sta || '-')}<br>
@@ -2057,13 +2070,13 @@ function renderLaporanTabel(list) {
         <td>${escapeHtml(l.driver || '-')}${l.codriver ? '<br><small style="color:#888">Co: ' + escapeHtml(l.codriver) + '</small>' : ''}</td>
         <td class="cell-mono">${formatKmRange(l.kmAwal, l.kmAkhir)}</td>
         <td style="text-align:center"><b>${l.jumlahUraian}</b></td>
-        <td style="min-width:280px;max-width:380px">${uraianHtml}</td>
+        <td style="min-width:260px;max-width:340px">${uraianHtml}</td>
       </tr>
     `;
   }).join('');
 
   result.innerHTML = `
-    <div style="font-size:.8rem;color:#666;margin:8px 2px">
+    <div style="font-size:.76rem;color:#666;margin:6px 2px">
       Menampilkan <b>${list.length}</b> laporan
     </div>
     <div class="table-wrap">
