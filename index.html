@@ -38,6 +38,7 @@
     max-width: 640px; margin: 0 auto;
   }
   .info-sticky .card { margin-bottom: 6px; }
+  .info-sticky.collapsed .card-body { display: none; }
 
   form { padding: 0 12px 12px; max-width: 640px; margin: 0 auto; }
   .section-uraian { padding-top: 4px; }
@@ -49,7 +50,15 @@
   .card h2 {
     font-size: .88rem; color: #1e3c72; margin-bottom: 8px;
     border-left: 3px solid #2a5298; padding-left: 7px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
   }
+  .card h2 .h2-toggle {
+    background: #e8eef7; color: #1e3c72;
+    border: none; border-radius: 6px;
+    padding: 3px 8px; font-size: .7rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .card h2 .h2-toggle:active { background: #d6e0f0; }
 
   .grid { display: grid; gap: 8px; margin-bottom: 8px; }
   .g3 { grid-template-columns: 1fr 1fr 1fr; }
@@ -170,7 +179,7 @@
   .admin-tabs button {
     flex: 1; min-width: 70px; padding: 7px 6px;
     border: 1.4px solid #d0d5dd; background: #fafbfc;
-    border-radius: 8px; font-size: .75rem; font-weight: 700;
+    border-radius: 8px; font-size: .72rem; font-weight: 700;
     color: #555; cursor: pointer;
   }
   .admin-tabs button.active {
@@ -205,6 +214,31 @@
   .admin-note {
     font-size: .7rem; color: #888; margin-top: 6px;
     font-style: italic; line-height: 1.4;
+  }
+
+  /* Panel password di admin */
+  .pass-panel {
+    background: #f5f8ff; border: 1px solid #cfdbf0;
+    border-radius: 10px; padding: 10px; margin-bottom: 10px;
+  }
+  .pass-panel .pass-label {
+    font-size: .72rem; font-weight: 700; color: #555;
+    text-transform: uppercase; margin: 8px 0 4px;
+  }
+  .pass-panel .pass-label:first-child { margin-top: 0; }
+  .pass-panel .pass-value {
+    background: #fff; border: 1.4px solid #d0d5dd;
+    border-radius: 8px; padding: 8px 10px;
+    font-size: .95rem; font-weight: 700; color: #1e3c72;
+    font-family: ui-monospace, Menlo, monospace;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .pass-panel .pass-value span { word-break: break-all; }
+  .pass-panel .pass-value button {
+    background: #e8eef7; color: #1e3c72; border: none;
+    border-radius: 6px; padding: 4px 8px;
+    font-size: .7rem; font-weight: 700; cursor: pointer;
+    white-space: nowrap;
   }
 
   .toast {
@@ -276,8 +310,9 @@
     border-radius: 10px; padding: 10px; font-weight: 700;
     font-size: .85rem; cursor: pointer;
   }
+  .filter-body.hidden { display: none; }
 
-  /* ===== BARU: TABEL LAPORAN ===== */
+  /* Tabel laporan */
   .table-wrap {
     width: 100%; overflow-x: auto;
     background: #fff; border-radius: 12px;
@@ -312,20 +347,13 @@
   }
   .laporan-table .cell-empty { color: #aaa; font-style: italic; }
   .laporan-table .lc-ket { color: #555; font-size: .72rem; }
-  .laporan-table .row-group {
-    background: #eef3fb !important; font-weight: 700; color: #1e3c72;
-    font-size: .74rem;
-  }
-  .laporan-table .row-group td { border-bottom: 2px solid #cfdbf0; }
 
   .empty-state { text-align: center; padding: 30px 16px; color: #999; font-size: .85rem; }
   .loading-state { text-align: center; padding: 24px; color: #2a5298; font-size: .85rem; }
 
-  /* Section B hidden by default */
   #sectionUraian { display: none; }
   #sectionUraian.show { display: block; }
 
-  /* Info status shift sebelumnya */
   .shift-check-banner {
     font-size: .78rem; padding: 8px 10px; border-radius: 8px;
     margin-top: 8px; line-height: 1.5; display: none;
@@ -360,53 +388,58 @@
 
 <div class="panel-tulis" id="panelTulis">
 
-  <div class="info-sticky">
+  <div class="info-sticky" id="infoSticky">
     <section class="card">
-      <h2>A. Informasi Umum</h2>
-      <div class="grid g3">
-        <div class="field">
-          <span>Tanggal</span>
-          <input type="date" id="tanggal">
+      <h2>
+        A. Informasi Umum
+        <button type="button" class="h2-toggle" id="btnToggleInfoUmum">Sembunyikan</button>
+      </h2>
+      <div class="card-body" id="infoUmumBody">
+        <div class="grid g3">
+          <div class="field">
+            <span>Tanggal</span>
+            <input type="date" id="tanggal">
+          </div>
+          <div class="field">
+            <span>Unit</span>
+            <select id="unit"><option value="">--</option></select>
+          </div>
+          <div class="field">
+            <span>Shift</span>
+            <select id="shift">
+              <option value="">--</option>
+              <option>Shift 1</option>
+              <option>Shift 2</option>
+              <option>Shift 3</option>
+            </select>
+          </div>
         </div>
-        <div class="field">
-          <span>Unit</span>
-          <select id="unit"><option value="">--</option></select>
+        <div class="grid g2">
+          <div class="field">
+            <span>Driver</span>
+            <select id="driver"><option value="">--</option></select>
+          </div>
+          <div class="field">
+            <span>Co-Driver <em style="font-weight:400;text-transform:none;color:#999">(opsional)</em></span>
+            <select id="codriver"><option value="">-- Tidak ada --</option></select>
+          </div>
         </div>
-        <div class="field">
-          <span>Shift</span>
-          <select id="shift">
-            <option value="">--</option>
-            <option>Shift 1</option>
-            <option>Shift 2</option>
-            <option>Shift 3</option>
-          </select>
+        <div class="grid g2" style="margin-bottom:0">
+          <div class="field">
+            <span>Km. Awal</span>
+            <input type="number" id="kmAwal" step="0.1" inputmode="decimal">
+          </div>
+          <div class="field">
+            <span>Km. Akhir</span>
+            <input type="number" id="kmAkhir" step="0.1" inputmode="decimal">
+          </div>
         </div>
-      </div>
-      <div class="grid g2">
-        <div class="field">
-          <span>Driver</span>
-          <select id="driver"><option value="">--</option></select>
-        </div>
-        <div class="field">
-          <span>Co-Driver <em style="font-weight:400;text-transform:none;color:#999">(opsional)</em></span>
-          <select id="codriver"><option value="">-- Tidak ada --</option></select>
-        </div>
-      </div>
-      <div class="grid g2" style="margin-bottom:0">
-        <div class="field">
-          <span>Km. Awal</span>
-          <input type="number" id="kmAwal" step="0.1" inputmode="decimal">
-        </div>
-        <div class="field">
-          <span>Km. Akhir</span>
-          <input type="number" id="kmAkhir" step="0.1" inputmode="decimal">
-        </div>
-      </div>
 
-      <button type="button" id="btnCekShift" class="btn-secondary" style="margin-top:10px">
-        🔍 Cek Shift Sebelumnya &amp; Buka Uraian
-      </button>
-      <div id="shiftCheckBanner" class="shift-check-banner"></div>
+        <button type="button" id="btnCekShift" class="btn-secondary" style="margin-top:10px">
+          🔍 Cek Shift Sebelumnya &amp; Buka Uraian
+        </button>
+        <div id="shiftCheckBanner" class="shift-check-banner"></div>
+      </div>
     </section>
   </div>
 
@@ -426,45 +459,50 @@
 
 <div class="panel-laporan" id="panelLaporan">
   <section class="card" style="margin-top:12px">
-    <h2>Filter Laporan</h2>
-    <div class="filter-grid">
-      <div class="field">
-        <span>Tanggal Dari</span>
-        <input type="date" id="fTanggalDari">
+    <h2>
+      Filter Laporan
+      <button type="button" class="h2-toggle" id="btnToggleFilter">Sembunyikan</button>
+    </h2>
+    <div class="filter-body" id="filterBody">
+      <div class="filter-grid">
+        <div class="field">
+          <span>Tanggal Dari</span>
+          <input type="date" id="fTanggalDari">
+        </div>
+        <div class="field">
+          <span>Tanggal Sampai</span>
+          <input type="date" id="fTanggalSampai">
+        </div>
+        <div class="field">
+          <span>Unit</span>
+          <select id="fUnit"><option value="">Semua</option></select>
+        </div>
+        <div class="field">
+          <span>Shift</span>
+          <select id="fShift">
+            <option value="">Semua</option>
+            <option>Shift 1</option>
+            <option>Shift 2</option>
+            <option>Shift 3</option>
+          </select>
+        </div>
+        <div class="field">
+          <span>Lokasi</span>
+          <select id="fLokasi"><option value="">Semua</option></select>
+        </div>
+        <div class="field">
+          <span>Kategori</span>
+          <select id="fKategori"><option value="">Semua</option></select>
+        </div>
+        <div class="field">
+          <span>Jenis</span>
+          <select id="fJenis"><option value="">Semua</option></select>
+        </div>
       </div>
-      <div class="field">
-        <span>Tanggal Sampai</span>
-        <input type="date" id="fTanggalSampai">
+      <div class="filter-actions">
+        <button class="btn-reset-filter" id="btnResetFilter">Reset</button>
+        <button class="btn-filter" id="btnTerapkanFilter">Terapkan Filter</button>
       </div>
-      <div class="field">
-        <span>Unit</span>
-        <select id="fUnit"><option value="">Semua</option></select>
-      </div>
-      <div class="field">
-        <span>Shift</span>
-        <select id="fShift">
-          <option value="">Semua</option>
-          <option>Shift 1</option>
-          <option>Shift 2</option>
-          <option>Shift 3</option>
-        </select>
-      </div>
-      <div class="field">
-        <span>Lokasi</span>
-        <select id="fLokasi"><option value="">Semua</option></select>
-      </div>
-      <div class="field">
-        <span>Kategori</span>
-        <select id="fKategori"><option value="">Semua</option></select>
-      </div>
-      <div class="field">
-        <span>Jenis</span>
-        <select id="fJenis"><option value="">Semua</option></select>
-      </div>
-    </div>
-    <div class="filter-actions">
-      <button class="btn-reset-filter" id="btnResetFilter">Reset</button>
-      <button class="btn-filter" id="btnTerapkanFilter">Terapkan Filter</button>
     </div>
   </section>
   <div id="laporanResult"></div>
@@ -494,7 +532,6 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzcml-Z0aywKjJOFL_8ApX8
 const ADMIN_PASSWORD = 'admin123';
 const DRAFT_KEY = 'patroli_draft_v1';
 const ADMIN_AUTH_KEY = 'patroli_admin_auth';
-const PREV_SHIFT_PASSWORD = 'konfirmasi';
 
 /* ============================================================
    STATE
@@ -567,7 +604,6 @@ async function loadMasterData() {
       }
     });
 
-    // Isi juga filter laporan setelah master siap
     fillFilterSelects();
 
     status.textContent = '';
@@ -669,6 +705,7 @@ function uraianTemplate() {
     }
     wrap.remove();
     saveDraft();
+    autoHideInfoUmum();
   };
 
   wrap.querySelectorAll('input,select,textarea').forEach(el => {
@@ -700,6 +737,50 @@ function renderJenisCheckbox(box, kategori) {
 document.getElementById('btnTambahUraian').addEventListener('click', () => {
   document.getElementById('uraianContainer').appendChild(uraianTemplate());
   saveDraft();
+  autoHideInfoUmum();
+});
+
+/* ============================================================
+   AUTO-HIDE INFORMASI UMUM (jika uraian > 1)
+   ============================================================ */
+function autoHideInfoUmum() {
+  const count = document.querySelectorAll('.uraian-item').length;
+  const sticky = document.getElementById('infoSticky');
+  const btn = document.getElementById('btnToggleInfoUmum');
+  const body = document.getElementById('infoUmumBody');
+  if (!sticky || !btn || !body) return;
+
+  if (count > 1) {
+    // otomatis sembunyikan
+    body.style.display = 'none';
+    sticky.classList.add('collapsed');
+    btn.textContent = 'Tampilkan';
+  } else {
+    body.style.display = '';
+    sticky.classList.remove('collapsed');
+    btn.textContent = 'Sembunyikan';
+  }
+}
+
+document.getElementById('btnToggleInfoUmum').addEventListener('click', () => {
+  const body = document.getElementById('infoUmumBody');
+  const sticky = document.getElementById('infoSticky');
+  const btn = document.getElementById('btnToggleInfoUmum');
+  const hidden = body.style.display === 'none';
+  body.style.display = hidden ? '' : 'none';
+  sticky.classList.toggle('collapsed', !hidden);
+  btn.textContent = hidden ? 'Sembunyikan' : 'Tampilkan';
+});
+
+/* ============================================================
+   TOGGLE FILTER LAPORAN
+   ============================================================ */
+document.getElementById('btnToggleFilter').addEventListener('click', () => {
+  const body = document.getElementById('filterBody');
+  const btn = document.getElementById('btnToggleFilter');
+  const hidden = body.classList.contains('hidden');
+  body.classList.toggle('hidden', !hidden);
+  btn.textContent = hidden ? 'Sembunyikan' : 'Tampilkan';
 });
 
 /* ============================================================
@@ -781,10 +862,10 @@ function restoreDraft() {
     container.appendChild(node);
   });
 
-  // Jika sebelumnya sudah lolos cek shift, tampilkan section uraian
   if (d.info.shiftCheckPassed) {
     openUraianSection(true);
   }
+  autoHideInfoUmum();
 
   toast('📄 Draft sebelumnya dipulihkan');
 }
@@ -816,6 +897,19 @@ async function checkPreviousShift(tanggal, unit, shift) {
   }
 }
 
+async function verifyPrevShiftPassword(password) {
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'verifyPrevShiftPassword', password })
+    });
+    return await res.json();
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
 function getPrevShiftInfo(shift) {
   if (shift === 'Shift 1') return { label: 'Shift 3 (hari sebelumnya)', prevShift: 'Shift 3', dayOffset: -1 };
   if (shift === 'Shift 2') return { label: 'Shift 1 (hari ini)', prevShift: 'Shift 1', dayOffset: 0 };
@@ -835,14 +929,12 @@ function openUraianSection(show) {
   const btn = document.getElementById('btnSubmit');
   sec.classList.toggle('show', !!show);
   btn.style.display = show ? '' : 'none';
-
-  // Pastikan minimal 1 uraian
   if (show && document.querySelectorAll('.uraian-item').length === 0) {
     document.getElementById('uraianContainer').appendChild(uraianTemplate());
   }
+  if (show) autoHideInfoUmum();
 }
 
-/* Tombol Cek Shift */
 document.getElementById('btnCekShift').addEventListener('click', async () => {
   const status = document.getElementById('statusMsg');
   const tanggal = document.getElementById('tanggal').value;
@@ -870,14 +962,12 @@ document.getElementById('btnCekShift').addEventListener('click', async () => {
     return;
   }
 
-  // Data kosong total → boleh langsung
   if (cek.noDataAtAll) {
     setShiftBanner('ok', '✅ Belum ada data laporan sama sekali. Anda dapat mengisi laporan pertama kali.');
     openUraianSection(true);
     return;
   }
 
-  // Shift sebelumnya tidak ditemukan → minta password
   if (!cek.found) {
     const info = getPrevShiftInfo(shift);
     openModal(`
@@ -888,8 +978,8 @@ document.getElementById('btnCekShift').addEventListener('click', async () => {
         Biasanya laporan shift sebelumnya harus diisi terlebih dahulu.
       </div>
       <p>Jika Anda yakin ingin tetap melanjutkan laporan <b>${escapeHtml(shift)}</b>,
-         ketik password konfirmasi di bawah ini:</p>
-      <input type="password" id="prevShiftPass" placeholder="Password konfirmasi"
+         masukkan password peringatan shift hari ini (dapat dilihat admin di menu 🔒 Admin → 🔑 Password):</p>
+      <input type="password" id="prevShiftPass" placeholder="Password peringatan shift"
              style="width:100%;padding:10px;border:1.4px solid #d0d5dd;border-radius:8px;font-size:.95rem">
       <p id="prevShiftErr" style="color:#d33;font-size:.8rem;margin-top:6px;display:none">Password salah</p>
       <div class="modal-actions">
@@ -899,13 +989,22 @@ document.getElementById('btnCekShift').addEventListener('click', async () => {
     `);
     const input = document.getElementById('prevShiftPass');
     input.focus();
-    const doConfirm = () => {
-      if (input.value === PREV_SHIFT_PASSWORD) {
+    const doConfirm = async () => {
+      const btn = document.getElementById('btnPrevShiftConfirm');
+      const errEl = document.getElementById('prevShiftErr');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+      const out = await verifyPrevShiftPassword(input.value);
+      btn.disabled = false;
+      btn.textContent = 'Lanjut';
+      if (out.ok && out.valid) {
         closeModal();
-        setShiftBanner('warn', `⚠️ Laporan ${info.label} belum ada. Anda melanjutkan dengan konfirmasi password.`);
+        setShiftBanner('warn', `⚠️ Laporan ${info.label} belum ada. Anda melanjutkan dengan password peringatan shift hari ini.`);
         openUraianSection(true);
       } else {
-        document.getElementById('prevShiftErr').style.display = 'block';
+        errEl.textContent = out.ok ? 'Password salah untuk hari ini.' : ('Gagal verifikasi: ' + (out.error || 'unknown'));
+        errEl.style.display = 'block';
       }
     };
     document.getElementById('btnPrevShiftConfirm').onclick = doConfirm;
@@ -913,20 +1012,16 @@ document.getElementById('btnCekShift').addEventListener('click', async () => {
     return;
   }
 
-  // Shift sebelumnya ditemukan → lanjut
   setShiftBanner('ok', `✅ Laporan ${getPrevShiftInfo(shift).label} sudah ada. Silakan isi uraian pemantauan.`);
   openUraianSection(true);
 });
 
-/* Reset banner & sembunyikan uraian jika info umum berubah */
 ['tanggal','unit','shift','driver'].forEach(id => {
   document.getElementById(id).addEventListener('change', () => {
-    if (shiftCheckPassed) {
-      setShiftBanner('warn', '⚠️ Informasi umum berubah. Silakan cek ulang shift sebelumnya.');
-    }
     openUraianSection(false);
-    document.getElementById('shiftCheckBanner').className = 'shift-check-banner';
-    document.getElementById('shiftCheckBanner').innerHTML = '';
+    const b = document.getElementById('shiftCheckBanner');
+    b.className = 'shift-check-banner';
+    b.innerHTML = '';
   });
 });
 
@@ -1056,6 +1151,7 @@ async function doSubmit(payload) {
     document.getElementById('uraianContainer').appendChild(uraianTemplate());
     openUraianSection(false);
     setShiftBanner('', '');
+    autoHideInfoUmum();
     saveDraft();
   } catch (err) {
     status.textContent = '❌ ' + err.message;
@@ -1109,6 +1205,7 @@ function openAdminPanel() {
       <button data-tab="lokasi">Lokasi</button>
       <button data-tab="kategori">Kategori</button>
       <button data-tab="jenis">Jenis</button>
+      <button data-tab="password">🔑 Password</button>
     </div>
     <div id="adminBody"></div>
     <div class="modal-actions">
@@ -1126,6 +1223,30 @@ function renderAdminBody() {
     b.classList.toggle('active', b.dataset.tab === adminTab);
   });
   const body = document.getElementById('adminBody');
+
+  if (adminTab === 'password') {
+    body.innerHTML = `
+      <div class="admin-note" style="margin-bottom:8px">
+        Password peringatan shift berganti otomatis setiap hari
+        (diturunkan dari tanggal &amp; rahasia server). Tidak disimpan di sheet.
+      </div>
+      <div class="pass-panel">
+        <div class="pass-label">Password Hari Ini</div>
+        <div class="pass-value">
+          <span id="passToday">••••••••</span>
+          <button id="btnShowPass">Tampilkan</button>
+        </div>
+        <div class="pass-label">Besok</div>
+        <div class="pass-value">
+          <span id="passTomorrow">••••••••</span>
+          <button id="btnShowPass2">Tampilkan</button>
+        </div>
+        <div class="admin-note" id="passInfo" style="margin-top:8px"></div>
+      </div>
+    `;
+    loadAdminPassword();
+    return;
+  }
 
   if (adminTab === 'kategori' || adminTab === 'jenis') {
     body.innerHTML = renderKategoriJenisAdmin();
@@ -1329,9 +1450,45 @@ async function refreshAfterAdmin() {
         if (cur) sel.value = cur;
       }
     });
-    // Refresh filter juga setelah admin ubah master
     fillFilterSelects();
   } catch {}
+}
+
+/* ============================================================
+   LOAD PASSWORD DI ADMIN
+   ============================================================ */
+async function loadAdminPassword() {
+  const info = document.getElementById('passInfo');
+  if (info) info.textContent = 'Memuat...';
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        action: 'adminGetPrevShiftPassword',
+        adminPassword: ADMIN_PASSWORD
+      })
+    });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || 'Gagal');
+    const bind = (elId, btnId, value) => {
+      const el = document.getElementById(elId);
+      const btn = document.getElementById(btnId);
+      let shown = false;
+      btn.onclick = () => {
+        shown = !shown;
+        el.textContent = shown ? value : '••••••••';
+        btn.textContent = shown ? 'Sembunyikan' : 'Tampilkan';
+      };
+    };
+    bind('passToday', 'btnShowPass', out.password);
+    bind('passTomorrow', 'btnShowPass2', out.tomorrow);
+    if (info) {
+      info.innerHTML = `Tanggal server: <b>${escapeHtml(out.dateKey)}</b> · Kemarin: <code>${escapeHtml(out.yesterday)}</code>`;
+    }
+  } catch (err) {
+    if (info) info.textContent = '❌ ' + err.message;
+  }
 }
 
 function escapeHtml(s) {
@@ -1363,7 +1520,6 @@ function switchTab(tab) {
   if (sticky) sticky.style.display = (tab === 'tulis') ? '' : 'none';
 
   if (tab === 'laporan') {
-    // Pastikan filter terisi ulang dari MASTER (jika sudah load)
     fillFilterSelects();
     if (!document.getElementById('laporanResult').dataset.loaded) {
       loadLaporan();
@@ -1376,7 +1532,7 @@ function switchTab(tab) {
    FILTER SELECTS (dari MASTER)
    ============================================================ */
 function fillFilterSelects() {
-  if (!masterLoaded) return; // tunggu master siap
+  if (!masterLoaded) return;
   const fill = (id, items) => {
     const sel = document.getElementById(id);
     if (!sel) return;
@@ -1453,7 +1609,6 @@ async function loadLaporan() {
   }
 }
 
-/* Render tabel: 1 baris per laporan; uraian digabung dalam sel */
 function renderLaporanTabel(list) {
   const result = document.getElementById('laporanResult');
   if (!list.length) {
