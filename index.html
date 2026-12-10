@@ -38,7 +38,6 @@
     max-width: 640px; margin: 0 auto;
   }
   .info-sticky .card { margin-bottom: 6px; }
-  .info-sticky.collapsed .card-body { display: none; }
 
   form { padding: 0 12px 12px; max-width: 640px; margin: 0 auto; }
   .section-uraian { padding-top: 4px; }
@@ -240,6 +239,13 @@
     font-size: .7rem; font-weight: 700; cursor: pointer;
     white-space: nowrap;
   }
+  .pass-panel .pass-refresh {
+    width: 100%; margin-top: 8px; padding: 8px;
+    background: #2a5298; color: #fff; border: none; border-radius: 8px;
+    font-size: .8rem; font-weight: 700; cursor: pointer;
+  }
+  .pass-loading { color: #2a5298; font-style: italic; }
+  .pass-error { color: #d33; }
 
   .toast {
     position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
@@ -531,15 +537,17 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbzcml-Z0aywKjJOFL_8ApX8yMmT3Vnp3G3jzoUIu6VG9Qy8ENxHVB2wxRXxn8_e4Jmjmw/exec';
 const ADMIN_PASSWORD = 'admin123';
 const DRAFT_KEY = 'patroli_draft_v1';
-const ADMIN_AUTH_KEY = 'patroli_admin_auth';
 
 /* ============================================================
    STATE
    ============================================================ */
 window.MASTER = { unit: [], driver: [], lokasi: [], kategoriJenisMap: {} };
-let adminAuthenticated = sessionStorage.getItem(ADMIN_AUTH_KEY) === '1';
 let masterLoaded = false;
 let shiftCheckPassed = false;
+
+/* Admin auth: in-memory saja — hilang saat modal admin ditutup
+   sehingga setiap buka Admin harus memasukkan password lagi. */
+let adminAuthenticated = false;
 
 /* ============================================================
    TOAST & MODAL
@@ -557,6 +565,8 @@ function openModal(html) {
 }
 function closeModal() {
   document.getElementById('modalBg').classList.remove('show');
+  // Reset auth admin setiap kali modal ditutup
+  adminAuthenticated = false;
 }
 document.getElementById('modalBg').addEventListener('click', e => {
   if (e.target.id === 'modalBg') closeModal();
@@ -751,24 +761,19 @@ function autoHideInfoUmum() {
   if (!sticky || !btn || !body) return;
 
   if (count > 1) {
-    // otomatis sembunyikan
     body.style.display = 'none';
-    sticky.classList.add('collapsed');
     btn.textContent = 'Tampilkan';
   } else {
     body.style.display = '';
-    sticky.classList.remove('collapsed');
     btn.textContent = 'Sembunyikan';
   }
 }
 
 document.getElementById('btnToggleInfoUmum').addEventListener('click', () => {
   const body = document.getElementById('infoUmumBody');
-  const sticky = document.getElementById('infoSticky');
   const btn = document.getElementById('btnToggleInfoUmum');
   const hidden = body.style.display === 'none';
   body.style.display = hidden ? '' : 'none';
-  sticky.classList.toggle('collapsed', !hidden);
   btn.textContent = hidden ? 'Sembunyikan' : 'Tampilkan';
 });
 
@@ -978,7 +983,8 @@ document.getElementById('btnCekShift').addEventListener('click', async () => {
         Biasanya laporan shift sebelumnya harus diisi terlebih dahulu.
       </div>
       <p>Jika Anda yakin ingin tetap melanjutkan laporan <b>${escapeHtml(shift)}</b>,
-         masukkan password peringatan shift hari ini (dapat dilihat admin di menu 🔒 Admin → 🔑 Password):</p>
+         masukkan password peringatan shift hari ini
+         (dapat dilihat admin di menu 🔒 Admin → 🔑 Password):</p>
       <input type="password" id="prevShiftPass" placeholder="Password peringatan shift"
              style="width:100%;padding:10px;border:1.4px solid #d0d5dd;border-radius:8px;font-size:.95rem">
       <p id="prevShiftErr" style="color:#d33;font-size:.8rem;margin-top:6px;display:none">Password salah</p>
@@ -1181,7 +1187,6 @@ document.getElementById('btnAdmin').addEventListener('click', () => {
     const v = document.getElementById('adminPass').value;
     if (v === ADMIN_PASSWORD) {
       adminAuthenticated = true;
-      sessionStorage.setItem(ADMIN_AUTH_KEY, '1');
       closeModal();
       openAdminPanel();
     } else {
@@ -1233,14 +1238,20 @@ function renderAdminBody() {
       <div class="pass-panel">
         <div class="pass-label">Password Hari Ini</div>
         <div class="pass-value">
-          <span id="passToday">••••••••</span>
-          <button id="btnShowPass">Tampilkan</button>
+          <span id="passToday">Memuat...</span>
+          <button id="btnShowPass" type="button">Tampilkan</button>
         </div>
         <div class="pass-label">Besok</div>
         <div class="pass-value">
-          <span id="passTomorrow">••••••••</span>
-          <button id="btnShowPass2">Tampilkan</button>
+          <span id="passTomorrow">Memuat...</span>
+          <button id="btnShowPass2" type="button">Tampilkan</button>
         </div>
+        <div class="pass-label">Kemarin</div>
+        <div class="pass-value">
+          <span id="passYesterday">Memuat...</span>
+          <button id="btnShowPass3" type="button">Tampilkan</button>
+        </div>
+        <button class="pass-refresh" id="btnRefreshPass" type="button">🔄 Muat Ulang</button>
         <div class="admin-note" id="passInfo" style="margin-top:8px"></div>
       </div>
     `;
@@ -1277,189 +1288,23 @@ function renderAdminBody() {
   });
 }
 
-function renderKategoriJenisAdmin() {
-  const map = window.MASTER.kategoriJenisMap || {};
-  if (adminTab === 'kategori') {
-    const keys = Object.keys(map);
-    return `
-      <div class="admin-list">
-        ${keys.length ? keys.map((k, i) => `
-          <div class="admin-row">
-            <span>${escapeHtml(k)}</span>
-            <button title="Hapus" data-delkat="${i}">×</button>
-          </div>`).join('') : '<div class="admin-note">Belum ada kategori</div>'}
-      </div>
-      <div class="admin-add">
-        <textarea id="adminNewKat" placeholder="Tambah kategori (satu per baris)"></textarea>
-        <button id="adminAddKat">+ Tambah Semua</button>
-      </div>
-      <div class="admin-note">Menghapus kategori akan menghapus semua jenis di dalamnya.</div>
-    `;
-  } else {
-    const katList = Object.keys(map);
-    if (!katList.length) return '<div class="admin-note">Tambahkan kategori dulu.</div>';
-    let html = `<label style="font-size:.8rem;font-weight:700;color:#555">Pilih Kategori:</label>
-      <select id="adminKatSel" style="width:100%;padding:8px;margin:4px 0 8px;border:1.4px solid #d0d5dd;border-radius:8px">`;
-    katList.forEach(k => html += `<option>${escapeHtml(k)}</option>`);
-    html += `</select><div id="adminJenisList"></div>
-      <div class="admin-add">
-        <textarea id="adminNewJenis" placeholder="Tambah jenis (satu per baris)"></textarea>
-        <button id="adminAddJenis">+ Tambah Semua</button>
-      </div>`;
-    return html;
-  }
-}
-
-function bindKategoriJenisAdmin() {
-  if (adminTab === 'kategori') {
-    document.getElementById('adminAddKat').onclick = async () => {
-      const items = parseBulkInput(document.getElementById('adminNewKat').value);
-      if (!items.length) return;
-      for (const v of items) {
-        if (!window.MASTER.kategoriJenisMap[v]) {
-          await apiAdminSave('addKategori', { kategori: v });
-        }
-      }
-      await refreshAfterAdmin();
-      toast(`${items.length} kategori ditambahkan`);
-      renderAdminBody();
-    };
-
-    document.querySelectorAll('[data-delkat]').forEach(b => {
-      b.onclick = async () => {
-        const k = Object.keys(window.MASTER.kategoriJenisMap)[parseInt(b.dataset.delkat)];
-        if (!confirm(`Hapus kategori "${k}" dan semua jenisnya?`)) return;
-        await apiAdminSave('delKategori', { kategori: k });
-        await refreshAfterAdmin();
-        toast('Kategori dihapus');
-        renderAdminBody();
-      };
-    });
-    return;
-  }
-
-  const sel = document.getElementById('adminKatSel');
-  const renderJenis = () => {
-    const kat = sel.value;
-    const arr = (window.MASTER.kategoriJenisMap[kat] || []);
-    document.getElementById('adminJenisList').innerHTML = `
-      <div class="admin-list">
-        ${arr.length ? arr.map((j, i) => `
-          <div class="admin-row">
-            <span>${escapeHtml(j)}</span>
-            <button data-deljenis="${i}">×</button>
-          </div>`).join('') : '<div class="admin-note">Belum ada jenis</div>'}
-      </div>`;
-    document.querySelectorAll('[data-deljenis]').forEach(b => {
-      b.onclick = async () => {
-        const j = arr[parseInt(b.dataset.deljenis)];
-        if (!confirm(`Hapus jenis "${j}"?`)) return;
-        await apiAdminSave('delJenis', { kategori: kat, jenis: j });
-        await refreshAfterAdmin();
-        toast('Jenis dihapus');
-        renderAdminBody();
-      };
-    });
-  };
-  sel.onchange = renderJenis;
-  renderJenis();
-
-  document.getElementById('adminAddJenis').onclick = async () => {
-    const items = parseBulkInput(document.getElementById('adminNewJenis').value);
-    if (!items.length) return;
-    const kat = sel.value;
-    let added = 0;
-    for (const v of items) {
-      if (!((window.MASTER.kategoriJenisMap[kat] || []).includes(v))) {
-        await apiAdminSave('addJenis', { kategori: kat, jenis: v });
-        added++;
-      }
-    }
-    await refreshAfterAdmin();
-    toast(`${added} jenis ditambahkan`);
-    renderAdminBody();
-  };
-}
-
-function parseBulkInput(raw) {
-  return String(raw || '')
-    .split(/[\n,]+/)
-    .map(s => s.trim())
-    .filter(Boolean);
-}
-
-async function addAdminItemsBulk() {
-  const items = parseBulkInput(document.getElementById('adminNewItems').value);
-  if (!items.length) return;
-  const arr = window.MASTER[adminTab] || [];
-  let added = 0;
-  for (const v of items) {
-    if (!arr.includes(v)) {
-      await apiAdminSave('addItem', { field: adminTab, value: v });
-      added++;
-    }
-  }
-  await refreshAfterAdmin();
-  toast(`${added} ${adminTab} ditambahkan`);
-  renderAdminBody();
-}
-
-async function deleteAdminItem(idx) {
-  const arr = window.MASTER[adminTab] || [];
-  const v = arr[idx];
-  if (!confirm(`Hapus "${v}"?`)) return;
-  await apiAdminSave('delItem', { field: adminTab, value: v });
-  await refreshAfterAdmin();
-  toast('Dihapus');
-  renderAdminBody();
-}
-
-async function apiAdminSave(action, params) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
-    body: JSON.stringify({ action, ...params })
-  });
-  const out = await res.json();
-  if (!out.ok) throw new Error(out.error || 'Gagal');
-  return out;
-}
-
-async function refreshAfterAdmin() {
-  try {
-    const res = await fetch(`${API_URL}?action=getMaster`);
-    const data = await res.json();
-    window.MASTER = {
-      unit: data.unit || [],
-      driver: data.driver || [],
-      lokasi: data.lokasi || [],
-      kategoriJenisMap: data.kategoriJenisMap || {}
-    };
-    fillSelect('unit', window.MASTER.unit);
-    fillSelect('driver', window.MASTER.driver);
-    fillSelect('codriver', window.MASTER.driver, true);
-    document.querySelectorAll('.u-kategori').forEach(sel => {
-      const cur = sel.value;
-      fillKategoriSelect(sel);
-      if (cur) sel.value = cur;
-    });
-    document.querySelectorAll('.u-lokasi').forEach(sel => {
-      if (sel.tagName === 'SELECT') {
-        const cur = sel.value;
-        fillLokasiSelect(sel);
-        if (cur) sel.value = cur;
-      }
-    });
-    fillFilterSelects();
-  } catch {}
-}
-
 /* ============================================================
    LOAD PASSWORD DI ADMIN
    ============================================================ */
 async function loadAdminPassword() {
   const info = document.getElementById('passInfo');
-  if (info) info.textContent = 'Memuat...';
+  const setText = (id, txt, cls) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = txt;
+    el.className = cls || '';
+  };
+
+  setText('passToday', 'Memuat...', 'pass-loading');
+  setText('passTomorrow', 'Memuat...', 'pass-loading');
+  setText('passYesterday', 'Memuat...', 'pass-loading');
+  if (info) info.textContent = '';
+
   try {
     const res = await fetch(API_URL, {
       method: 'POST',
@@ -1470,24 +1315,43 @@ async function loadAdminPassword() {
       })
     });
     const out = await res.json();
-    if (!out.ok) throw new Error(out.error || 'Gagal');
-    const bind = (elId, btnId, value) => {
+    if (!out.ok) throw new Error(out.error || 'Gagal memuat password');
+
+    const bindToggle = (elId, btnId, value) => {
       const el = document.getElementById(elId);
       const btn = document.getElementById(btnId);
+      if (!el || !btn) return;
       let shown = false;
+      // default: tersembunyi
+      el.textContent = '••••••••';
+      el.className = '';
+      btn.textContent = 'Tampilkan';
       btn.onclick = () => {
         shown = !shown;
         el.textContent = shown ? value : '••••••••';
         btn.textContent = shown ? 'Sembunyikan' : 'Tampilkan';
       };
     };
-    bind('passToday', 'btnShowPass', out.password);
-    bind('passTomorrow', 'btnShowPass2', out.tomorrow);
+    bindToggle('passToday', 'btnShowPass', out.password);
+    bindToggle('passTomorrow', 'btnShowPass2', out.tomorrow);
+    bindToggle('passYesterday', 'btnShowPass3', out.yesterday);
+
     if (info) {
-      info.innerHTML = `Tanggal server: <b>${escapeHtml(out.dateKey)}</b> · Kemarin: <code>${escapeHtml(out.yesterday)}</code>`;
+      info.innerHTML = `Tanggal server: <b>${escapeHtml(out.dateKey)}</b>`;
     }
+
+    // Tombol refresh
+    const refresh = document.getElementById('btnRefreshPass');
+    if (refresh) refresh.onclick = () => loadAdminPassword();
   } catch (err) {
-    if (info) info.textContent = '❌ ' + err.message;
+    setText('passToday', '—', 'pass-error');
+    setText('passTomorrow', '—', 'pass-error');
+    setText('passYesterday', '—', 'pass-error');
+    if (info) {
+      info.innerHTML = '❌ Gagal memuat password: ' + escapeHtml(err.message);
+    }
+    const refresh = document.getElementById('btnRefreshPass');
+    if (refresh) refresh.onclick = () => loadAdminPassword();
   }
 }
 
