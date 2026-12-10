@@ -1714,6 +1714,19 @@ async function loadLaporan() {
     result.innerHTML = `<div class="empty-state">❌ ${escapeHtml(err.message)}</div>`;
   }
 }
+ function formatKmRange(kmAwal, kmAkhir) {
+  const a = (kmAwal === '' || kmAwal === null || kmAwal === undefined) ? NaN : Number(kmAwal);
+  const b = (kmAkhir === '' || kmAkhir === null || kmAkhir === undefined) ? NaN : Number(kmAkhir);
+  const fmt = n => Number.isFinite(n)
+    ? (Math.round(n * 100) / 100).toString()
+    : '-';
+  let out = `${escapeHtml(fmt(a))} → ${escapeHtml(fmt(b))}`;
+  if (Number.isFinite(a) && Number.isFinite(b)) {
+    const jarak = Math.round((b - a) * 100) / 100;
+    out += ` (${escapeHtml(String(jarak))} Km)`;
+  }
+  return out;
+}
 
 function renderLaporanTabel(list) {
   const result = document.getElementById('laporanResult');
@@ -1744,7 +1757,7 @@ function renderLaporanTabel(list) {
         <td>${escapeHtml(l.unit || '-')}</td>
         <td>${escapeHtml(l.shift || '-')}</td>
         <td>${escapeHtml(l.driver || '-')}${l.codriver ? '<br><small style="color:#888">Co: ' + escapeHtml(l.codriver) + '</small>' : ''}</td>
-        <td class="cell-mono">${escapeHtml(String(l.kmAwal ?? '-'))} → ${escapeHtml(String(l.kmAkhir ?? '-'))}</td>
+        <td class="cell-mono">${formatKmRange(l.kmAwal, l.kmAkhir)}</td>
         <td style="text-align:center"><b>${l.jumlahUraian}</b></td>
         <td style="min-width:280px;max-width:380px">${uraianHtml}</td>
       </tr>
