@@ -980,11 +980,11 @@ document.getElementById('btnCekShift').addEventListener('click', async () => {
       <div class="warning-box">
         Laporan <b>${info.label}</b> untuk unit <b>${escapeHtml(unit)}</b>
         pada tanggal <b>${escapeHtml(cek.prevTanggal || tanggal)}</b> <b>BELUM ADA</b>.<br><br>
-        Biasanya laporan shift sebelumnya harus diisi terlebih dahulu.
+        Laporan shift sebelumnya harus diisi terlebih dahulu.
       </div>
       <p>Jika Anda yakin ingin tetap melanjutkan laporan <b>${escapeHtml(shift)}</b>,
          masukkan password peringatan shift hari ini
-         (dapat dilihat admin di menu 🔒 Admin → 🔑 Password):</p>
+         (Hubungi admin untuk mendapatkan → 🔑 Password):</p>
       <input type="password" id="prevShiftPass" placeholder="Password peringatan shift"
              style="width:100%;padding:10px;border:1.4px solid #d0d5dd;border-radius:8px;font-size:.95rem">
       <p id="prevShiftErr" style="color:#d33;font-size:.8rem;margin-top:6px;display:none">Password salah</p>
