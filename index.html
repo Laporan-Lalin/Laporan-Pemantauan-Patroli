@@ -755,10 +755,9 @@ document.getElementById('btnTambahUraian').addEventListener('click', () => {
    ============================================================ */
 function autoHideInfoUmum() {
   const count = document.querySelectorAll('.uraian-item').length;
-  const sticky = document.getElementById('infoSticky');
   const btn = document.getElementById('btnToggleInfoUmum');
   const body = document.getElementById('infoUmumBody');
-  if (!sticky || !btn || !body) return;
+  if (!btn || !body) return;
 
   if (count > 1) {
     body.style.display = 'none';
@@ -1202,9 +1201,10 @@ document.getElementById('btnAdmin').addEventListener('click', () => {
 let adminTab = 'unit';
 
 function openAdminPanel() {
+  adminTab = 'unit'; // reset setiap buka panel
   openModal(`
     <h3>⚙️ Admin Panel — Master Data</h3>
-    <div class="admin-tabs">
+    <div class="admin-tabs" id="adminTabsBar">
       <button data-tab="unit">Unit</button>
       <button data-tab="driver">Personel</button>
       <button data-tab="lokasi">Lokasi</button>
@@ -1217,18 +1217,23 @@ function openAdminPanel() {
       <button class="btn-cancel" onclick="closeModal()">Tutup</button>
     </div>
   `);
-  document.querySelectorAll('.admin-tabs button').forEach(b => {
-    b.onclick = () => { adminTab = b.dataset.tab; renderAdminBody(); };
+  document.querySelectorAll('#adminTabsBar button').forEach(b => {
+    b.onclick = () => {
+      adminTab = b.dataset.tab;
+      renderAdminBody();
+    };
   });
   renderAdminBody();
 }
 
 function renderAdminBody() {
-  document.querySelectorAll('.admin-tabs button').forEach(b => {
+  document.querySelectorAll('#adminTabsBar button').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === adminTab);
   });
   const body = document.getElementById('adminBody');
+  if (!body) return;
 
+  // --- Password ---
   if (adminTab === 'password') {
     body.innerHTML = `
       <div class="admin-note" style="margin-bottom:8px">
@@ -1259,12 +1264,21 @@ function renderAdminBody() {
     return;
   }
 
-  if (adminTab === 'kategori' || adminTab === 'jenis') {
-    body.innerHTML = renderKategoriJenisAdmin();
-    bindKategoriJenisAdmin();
+  // --- Kategori ---
+  if (adminTab === 'kategori') {
+    body.innerHTML = renderKategoriAdmin();
+    bindKategoriAdmin();
     return;
   }
 
+  // --- Jenis ---
+  if (adminTab === 'jenis') {
+    body.innerHTML = renderJenisAdmin();
+    bindJenisAdmin();
+    return;
+  }
+
+  // --- Unit / Personel / Lokasi ---
   const list = window.MASTER[adminTab] || [];
   const labelMap = { unit:'Unit', driver:'Personel', lokasi:'Lokasi' };
   body.innerHTML = `
@@ -1286,6 +1300,160 @@ function renderAdminBody() {
   body.querySelectorAll('[data-del]').forEach(b => {
     b.onclick = () => deleteAdminItem(parseInt(b.dataset.del));
   });
+}
+
+/* ---------- KATEGORI ---------- */
+function renderKategoriAdmin() {
+  const keys = Object.keys(window.MASTER.kategoriJenisMap || {});
+  return `
+    <div class="admin-list">
+      ${keys.length ? keys.map((k, i) => `
+        <div class="admin-row">
+          <span>${escapeHtml(k)}</span>
+          <button title="Hapus" data-delkat="${i}">×</button>
+        </div>`).join('') : '<div class="admin-note">Belum ada kategori</div>'}
+    </div>
+    <div class="admin-add">
+      <textarea id="adminNewKat" placeholder="Tambah kategori (satu per baris)"></textarea>
+      <button id="adminAddKat">+ Tambah Semua</button>
+    </div>
+    <div class="admin-note">Menghapus kategori akan menghapus semua jenis di dalamnya.</div>
+  `;
+}
+
+function bindKategoriAdmin() {
+  document.getElementById('adminAddKat').onclick = async () => {
+    const items = parseBulkInput(document.getElementById('adminNewKat').value);
+    if (!items.length) return;
+    for (const v of items) {
+      if (!window.MASTER.kategoriJenisMap[v]) {
+        await apiAdminSave('addKategori', { kategori: v });
+      }
+    }
+    await refreshAfterAdmin();
+    toast(`${items.length} kategori ditambahkan`);
+    renderAdminBody();
+  };
+
+  document.querySelectorAll('[data-delkat]').forEach(b => {
+    b.onclick = async () => {
+      const k = Object.keys(window.MASTER.kategoriJenisMap)[parseInt(b.dataset.delkat)];
+      if (!confirm(`Hapus kategori "${k}" dan semua jenisnya?`)) return;
+      await apiAdminSave('delKategori', { kategori: k });
+      await refreshAfterAdmin();
+      toast('Kategori dihapus');
+      renderAdminBody();
+    };
+  });
+}
+
+/* ---------- JENIS ---------- */
+function renderJenisAdmin() {
+  const map = window.MASTER.kategoriJenisMap || {};
+  const katList = Object.keys(map);
+
+  if (!katList.length) {
+    return `
+      <div class="admin-note" style="margin-bottom:8px">
+        Belum ada kategori. Tambahkan kategori terlebih dahulu sebelum mengelola jenis.
+      </div>
+      <div class="admin-add">
+        <textarea id="adminNewKatFirst" placeholder="Tambah kategori (satu per baris)"></textarea>
+        <button id="adminAddKatFirst">+ Tambah Kategori</button>
+      </div>
+    `;
+  }
+
+  const selKat = katList[0];
+  const jenisArr = map[selKat] || [];
+
+  return `
+    <label style="font-size:.8rem;font-weight:700;color:#555">Pilih Kategori:</label>
+    <select id="adminKatSel" style="width:100%;padding:8px;margin:4px 0 8px;border:1.4px solid #d0d5dd;border-radius:8px">
+      ${katList.map(k => `<option>${escapeHtml(k)}</option>`).join('')}
+    </select>
+    <div id="adminJenisList">
+      ${renderJenisRows(jenisArr)}
+    </div>
+    <div class="admin-add">
+      <textarea id="adminNewJenis" placeholder="Tambah jenis (satu per baris)"></textarea>
+      <button id="adminAddJenis">+ Tambah Semua</button>
+    </div>
+    <div class="admin-note">Jenis ditambahkan ke kategori yang dipilih di atas.</div>
+  `;
+}
+
+function renderJenisRows(arr) {
+  return `
+    <div class="admin-list">
+      ${arr.length ? arr.map((j, i) => `
+        <div class="admin-row">
+          <span>${escapeHtml(j)}</span>
+          <button data-deljenis="${i}">×</button>
+        </div>`).join('') : '<div class="admin-note">Belum ada jenis</div>'}
+    </div>
+  `;
+}
+
+function bindJenisAdmin() {
+  const addKatFirst = document.getElementById('adminAddKatFirst');
+  if (addKatFirst) {
+    addKatFirst.onclick = async () => {
+      const items = parseBulkInput(document.getElementById('adminNewKatFirst').value);
+      if (!items.length) return;
+      for (const v of items) {
+        if (!window.MASTER.kategoriJenisMap[v]) {
+          await apiAdminSave('addKategori', { kategori: v });
+        }
+      }
+      await refreshAfterAdmin();
+      toast(`${items.length} kategori ditambahkan`);
+      renderAdminBody();
+    };
+    return;
+  }
+
+  const sel = document.getElementById('adminKatSel');
+  if (!sel) return;
+
+  const bindJenisDelete = (kat, arr) => {
+    document.querySelectorAll('[data-deljenis]').forEach(b => {
+      b.onclick = async () => {
+        const j = arr[parseInt(b.dataset.deljenis)];
+        if (!confirm(`Hapus jenis "${j}"?`)) return;
+        await apiAdminSave('delJenis', { kategori: kat, jenis: j });
+        await refreshAfterAdmin();
+        toast('Jenis dihapus');
+        renderAdminBody();
+      };
+    });
+  };
+
+  const renderJenis = () => {
+    const kat = sel.value;
+    const arr = (window.MASTER.kategoriJenisMap[kat] || []);
+    document.getElementById('adminJenisList').innerHTML = renderJenisRows(arr);
+    bindJenisDelete(kat, arr);
+  };
+
+  sel.onchange = renderJenis;
+  bindJenisDelete(sel.value, window.MASTER.kategoriJenisMap[sel.value] || []);
+
+  document.getElementById('adminAddJenis').onclick = async () => {
+    const items = parseBulkInput(document.getElementById('adminNewJenis').value);
+    if (!items.length) return;
+    const kat = sel.value;
+    let added = 0;
+    for (const v of items) {
+      if (!((window.MASTER.kategoriJenisMap[kat] || []).includes(v))) {
+        await apiAdminSave('addJenis', { kategori: kat, jenis: v });
+        added++;
+      }
+    }
+    await refreshAfterAdmin();
+    toast(`${added} jenis ditambahkan`);
+    renderAdminBody();
+  };
 }
 
 /* ============================================================
@@ -1322,7 +1490,6 @@ async function loadAdminPassword() {
       const btn = document.getElementById(btnId);
       if (!el || !btn) return;
       let shown = false;
-      // default: tersembunyi
       el.textContent = '••••••••';
       el.className = '';
       btn.textContent = 'Tampilkan';
@@ -1340,7 +1507,6 @@ async function loadAdminPassword() {
       info.innerHTML = `Tanggal server: <b>${escapeHtml(out.dateKey)}</b>`;
     }
 
-    // Tombol refresh
     const refresh = document.getElementById('btnRefreshPass');
     if (refresh) refresh.onclick = () => loadAdminPassword();
   } catch (err) {
@@ -1353,6 +1519,82 @@ async function loadAdminPassword() {
     const refresh = document.getElementById('btnRefreshPass');
     if (refresh) refresh.onclick = () => loadAdminPassword();
   }
+}
+
+/* ============================================================
+   HELPER ADMIN
+   ============================================================ */
+function parseBulkInput(raw) {
+  return String(raw || '')
+    .split(/[\n,]+/)
+    .map(s => s.trim())
+    .filter(Boolean);
+}
+
+async function addAdminItemsBulk() {
+  const items = parseBulkInput(document.getElementById('adminNewItems').value);
+  if (!items.length) return;
+  const arr = window.MASTER[adminTab] || [];
+  let added = 0;
+  for (const v of items) {
+    if (!arr.includes(v)) {
+      await apiAdminSave('addItem', { field: adminTab, value: v });
+      added++;
+    }
+  }
+  await refreshAfterAdmin();
+  toast(`${added} ${adminTab} ditambahkan`);
+  renderAdminBody();
+}
+
+async function deleteAdminItem(idx) {
+  const arr = window.MASTER[adminTab] || [];
+  const v = arr[idx];
+  if (!confirm(`Hapus "${v}"?`)) return;
+  await apiAdminSave('delItem', { field: adminTab, value: v });
+  await refreshAfterAdmin();
+  toast('Dihapus');
+  renderAdminBody();
+}
+
+async function apiAdminSave(action, params) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ action, ...params })
+  });
+  const out = await res.json();
+  if (!out.ok) throw new Error(out.error || 'Gagal');
+  return out;
+}
+
+async function refreshAfterAdmin() {
+  try {
+    const res = await fetch(`${API_URL}?action=getMaster`);
+    const data = await res.json();
+    window.MASTER = {
+      unit: data.unit || [],
+      driver: data.driver || [],
+      lokasi: data.lokasi || [],
+      kategoriJenisMap: data.kategoriJenisMap || {}
+    };
+    fillSelect('unit', window.MASTER.unit);
+    fillSelect('driver', window.MASTER.driver);
+    fillSelect('codriver', window.MASTER.driver, true);
+    document.querySelectorAll('.u-kategori').forEach(sel => {
+      const cur = sel.value;
+      fillKategoriSelect(sel);
+      if (cur) sel.value = cur;
+    });
+    document.querySelectorAll('.u-lokasi').forEach(sel => {
+      if (sel.tagName === 'SELECT') {
+        const cur = sel.value;
+        fillLokasiSelect(sel);
+        if (cur) sel.value = cur;
+      }
+    });
+    fillFilterSelects();
+  } catch {}
 }
 
 function escapeHtml(s) {
