@@ -483,10 +483,8 @@
   .laporan-table .cell-empty { color: #aaa; font-style: italic; }
   .laporan-table .lc-ket { color: #555; font-size: .68rem; }
 
-  /* BARU: kolom detail bisa disembunyikan */
   .laporan-table.detail-hidden .col-detail { display: none; }
 
-  /* Toolbar di atas tabel */
   .table-toolbar {
     display: flex; align-items: center; justify-content: space-between;
     gap: 6px; margin: 6px 2px;
@@ -1243,6 +1241,13 @@ document.getElementById('btnCekShift').addEventListener('click', async () => {
     return;
   }
 
+  // Kalau admin menonaktifkan pengecekan shift (mode trial)
+  if (cek.disabled) {
+    setShiftBanner('ok', '✅ Pengecekan shift sedang <b>dinonaktifkan admin</b> (mode trial). Silakan isi uraian.');
+    openUraianSection(true);
+    return;
+  }
+
   if (cek.noDataAtAll) {
     setShiftBanner('ok', '✅ Belum ada data laporan sama sekali. Anda dapat mengisi laporan pertama kali.');
     openUraianSection(true);
@@ -1503,6 +1508,7 @@ function openAdminPanel() {
       <button data-tab="kategori">Kategori</button>
       <button data-tab="jenis">Jenis</button>
       <button data-tab="password">🔑 Password</button>
+      <button data-tab="sistem">⚙️ Sistem</button>
     </div>
     <div id="adminBody"></div>
     <div class="modal-actions">
@@ -1524,6 +1530,31 @@ function renderAdminBody() {
   });
   const body = document.getElementById('adminBody');
   if (!body) return;
+
+  if (adminTab === 'sistem') {
+    body.innerHTML = `
+      <div class="admin-note" style="margin-bottom:10px">
+        Pengaturan ini berguna saat <b>trial / uji coba</b> sebelum aplikasi
+        diterapkan penuh. Perubahan berlaku untuk semua pengguna.
+      </div>
+      <div class="pass-panel">
+        <div class="pass-label">Pengecekan Shift Sebelumnya</div>
+        <div class="admin-row" style="margin-bottom:6px">
+          <span>Status: <b id="shiftCheckStatus">Memuat...</b></span>
+        </div>
+        <button class="pass-refresh" id="btnToggleShiftCheck" type="button">
+          Memuat...
+        </button>
+        <div class="admin-note" style="margin-top:8px">
+          Jika <b>NONAKTIF</b>, pengguna bisa langsung mengisi uraian tanpa
+          cek shift sebelumnya &amp; tanpa password peringatan shift.
+          Aktifkan kembali sebelum aplikasi dipakai production.
+        </div>
+      </div>
+    `;
+    loadShiftCheckConfig();
+    return;
+  }
 
   if (adminTab === 'password') {
     body.innerHTML = `
@@ -1805,6 +1836,80 @@ async function loadAdminPassword() {
 }
 
 /* ============================================================
+   LOAD & TOGGLE PENGECEKAN SHIFT (SISTEM)
+   ============================================================ */
+async function loadShiftCheckConfig() {
+  const statusEl = document.getElementById('shiftCheckStatus');
+  const btn = document.getElementById('btnToggleShiftCheck');
+  if (!statusEl || !btn) return;
+
+  statusEl.textContent = 'Memuat...';
+  btn.disabled = true;
+  btn.textContent = 'Memuat...';
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({
+        action: 'adminGetShiftCheckConfig',
+        adminPassword: ADMIN_PASSWORD
+      })
+    });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || 'Gagal memuat');
+
+    const applyUI = (enabled) => {
+      statusEl.innerHTML = enabled
+        ? '<span style="color:#1a8b3c">AKTIF</span>'
+        : '<span style="color:#d33">NONAKTIF</span>';
+      btn.textContent = enabled
+        ? '⏸️ Nonaktifkan Pengecekan Shift'
+        : '▶️ Aktifkan Pengecekan Shift';
+      btn.dataset.enabled = enabled ? '1' : '0';
+      btn.style.background = enabled ? '#d33' : '#1a8b3c';
+      btn.disabled = false;
+    };
+    applyUI(!!out.enabled);
+
+    btn.onclick = async () => {
+      const current = btn.dataset.enabled === '1';
+      const next = !current;
+      const msg = next
+        ? 'Aktifkan pengecekan shift? Pengguna WAJIB cek shift & isi password jika shift sebelumnya kosong.'
+        : 'Nonaktifkan pengecekan shift? Pengguna bisa langsung mengisi uraian tanpa cek shift.';
+      if (!confirm(msg)) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        const res2 = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain' },
+          body: JSON.stringify({
+            action: 'adminSetShiftCheckConfig',
+            adminPassword: ADMIN_PASSWORD,
+            enabled: next
+          })
+        });
+        const out2 = await res2.json();
+        if (!out2.ok) throw new Error(out2.error || 'Gagal menyimpan');
+        applyUI(!!out2.enabled);
+        toast(next ? 'Pengecekan shift diaktifkan' : 'Pengecekan shift dinonaktifkan');
+      } catch (err) {
+        toast('❌ ' + err.message);
+        applyUI(current);
+      }
+    };
+  } catch (err) {
+    statusEl.textContent = '—';
+    btn.textContent = '❌ Gagal memuat';
+    btn.style.background = '#999';
+    btn.disabled = false;
+  }
+}
+
+/* ============================================================
    HELPER ADMIN
    ============================================================ */
 function parseBulkInput(raw) {
@@ -2064,7 +2169,6 @@ function resolveDetailVisible() {
 
 /* Toggle manual tombol Tampilkan/Sembunyikan Detail */
 function toggleDetailManual() {
-  // Jika filter kat/jenis aktif, tombol berfungsi menyembunyikan secara manual
   const current = resolveDetailVisible();
   detailVisibleManual = !current;
   try {
